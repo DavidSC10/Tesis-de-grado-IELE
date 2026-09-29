@@ -21,8 +21,8 @@ t0 = time.perf_counter()
 try:
     app = pf.GetApplicationExt()
 except pf.ExitError as e:
-    print("No se pudo iniciar PowerFactory. Codigo:", e.code)
-    sys.exit(1)
+      print("No se pudo iniciar PowerFactory. Codigo:", e.code)
+      sys.exit(1)
 print(f"PowerFactory iniciado en {time.perf_counter() - t0:.1f} s")
 
 # 2) Proyectos del usuario
