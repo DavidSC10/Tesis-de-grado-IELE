@@ -75,4 +75,10 @@ DESPEJE_FIGURAS = 0.1 #Duracion del despeje para graficar los resultados de la t
 # Parametros de la VSM
 PARAMETROS_BASE = {"Ta": 6, "Dp": 30, "wc": 0.5} #Valores por defecto (a mano) de la VSM.
 PARAMETROS_FIJOS = {"Ddroop": 0, "kd":20}
+RANGOS_ACCION = {    #Rangos de las acciones del agente de RL.
+    "Ta": (2, 14), #Inercia virtual (Ta = 2H) [s]
+    "Dp": (1, 40), #Tasa de amortiguamiento [pu] 
+    "wc": (0.2, 2) #Constante de tiempo del filtro de amortiguamiento [s]
+}
+ORDEN_ACCION = ["Ta", "Dp", "wc"] #Orden de las acciones del agente de RL.
 
