@@ -157,30 +157,3 @@ class InterfazPF:
             if i.loc_name == nombre:
                 return i
         raise RuntimeError(f"No se encontro el objeto '{nombre}' en el proyecto")
-
-
-# Prueba rapida (solo se ejecuta si corres este archivo directamente)
-if __name__ == "__main__":
-    interfaz = InterfazPF()
-    interfaz.restaurar_base()
-
-    # Mini episodio: decision en 1,2 s con Dp = 12,5
-    interfaz.iniciar()
-    interfaz.simular_hasta(1.2)
-    interfaz.aplicar_accion({"Dp": 12.5}, 1.2)
-    interfaz.simular_hasta(5.0)
-
-    # Leer todas las senales del episodio
-    t, datos = interfaz.leer_resultados(interfaz.senales_episodio())
-    print(f"Filas leidas: {len(t)} | tiempo de {t[0]:.3f} a {t[-1]:.3f} s")
-    print("Senales:", list(datos))
-
-    # Comprobar que Dp cambio de verdad: Dp efectivo = Pfric / damp
-    _, extra = interfaz.leer_resultados({"pfric": (interfaz.vsm, "c:Pfric"),
-                                         "damp": (interfaz.vsm, "c:damp")})
-    for instante in (1.15, 3.0):
-        k = int(np.argmin(np.abs(t - instante)))
-        print(f"t = {t[k]:.3f} s | Dp efectivo = {extra['pfric'][k] / extra['damp'][k]:.2f}")
-
-    interfaz.restaurar_base()
-    print("Proyecto restaurado. RL_ que quedan:", interfaz.limpiar())
