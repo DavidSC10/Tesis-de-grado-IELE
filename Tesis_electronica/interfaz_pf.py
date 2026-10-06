@@ -77,8 +77,8 @@ class InterfazPF:
             if nombre.startswith((cfg.PREFIJO_FALLA, cfg.PREFIJO_APERTURA)):
                 evento.outserv = 0 if nombre in (nombre_sc, nombre_sw) else 1
 
-        self.eventos[nombre_sw].SetAttribute("time", cfg.T_FALLA)
-        self.eventos[nombre_sc].SetAttribute("time", round(cfg.T_FALLA + despeje, 6))
+        self.eventos[nombre_sc].SetAttribute("time", cfg.T_FALLA)
+        self.eventos[nombre_sw].SetAttribute("time", round(cfg.T_FALLA + despeje, 6))
 
     def escenario_activo(self):
         "Funcion que devuelve los eventos en servicio y el tiempo en el que se activa"

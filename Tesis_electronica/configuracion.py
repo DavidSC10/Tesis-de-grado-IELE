@@ -25,6 +25,8 @@ NOMBRE_RESULTADOS = "All calculations"
 NOMBRE_TRAFO_BESS = "TR_BESS"
 NOMBRE_MEDIDOR_CORRIENTE = "Medición corriente (N_PWM)"
 GENERADORES = ["Gen1", "Gen2", "Gen3", "Gen4"]
+AREA_1 = ["Gen1", "Gen2"]
+AREA_2 = ["Gen3", "Gen4"]
 
 
 # Variables de la VSM:
