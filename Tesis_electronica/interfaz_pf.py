@@ -142,6 +142,10 @@ class InterfazPF:
             senales[f"ang_{gen.loc_name}"] = (gen, cfg.VAR_ANGULO_GEN)
         return senales
 
+    def senales_verificacion(self):
+        "Funcion que evidencia las senales internas de la VSM para verificar los parametros aplicados."
+        return {nombre: (self.vsm, f"c:{nombre}") for nombre in ("Pfric", "damp", "s_w", "delta_w", "filt_w")}
+
     def restaurar_base(self):
         "Deja el proyecto en su estado base, con los parametros hechos a mano."
         self.limpiar()

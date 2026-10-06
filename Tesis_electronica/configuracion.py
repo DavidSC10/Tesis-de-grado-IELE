@@ -113,6 +113,7 @@ F_MAX_TERMINACION = 63 #Limite maximo de frecuencia definitivo segun la CREG 060
 ANGULO_MAX = 180 #Diferencia maxima entre el angulo del area 1 y el area 2 [grados]
 C_DIV = None #Castigo por terminar el episodio anticipadamente
 RECORTE_ESTADO = 5 #Cada entrada normalizada tiene un limite maximo de +-5 pu en el rango establecido.
+ORDEN_ESTADO = ["w", "df", "rocof", "ddelta", "dp", "dv", "dw12", "caida"]   # orden de las entradas del agente
 
 #Tamanos del BESS
 TAMANO_REFERENCIA = 950 # Tamano base donde se valida toda la informacion [MVA]

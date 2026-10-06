@@ -173,24 +173,21 @@ def recompensa(terminos, resultado_terminacion, referencias, divergio = False):
                "penal_fuerte": penal_fuerte, "penal_moderada": penal_moderada, "costo": costo}
     return -costo, detalle
 
-# Prueba con los datos guardados (no necesita PowerFactory)
-if __name__ == "__main__":
-    import json
-    archivo_norm = cfg.carpeta_tamano(cfg.TAMANO_REFERENCIA) / "normalizacion.json"
-    with open(archivo_norm, encoding="utf-8") as archivo:
-        referencias = json.load(archivo)["referencias_M"]
-    print("Referencias M:", referencias)
+def normalizar_estado(estado_crudo, escalas):
+    "Funcion que crea un vector del estado normalizado, en el orden segun el estado evidenciado en configuracion."
+    vector = np.array([estado_crudo[nombre]/escalas[nombre] for nombre in cfg.ORDEN_ESTADO], dtype=np.float32)
+    return np.clip(vector, -cfg.RECORTE_ESTADO, cfg.RECORTE_ESTADO)
 
-    for linea in ("Line1", "Line13"):
-        archivo = np.load(cfg.CARPETA_RESULTADOS / f"prueba_{linea}.npz")
-        t = archivo["t"]
-        datos = {nombre: archivo[nombre] for nombre in archivo.files if nombre != "t"}
+def parametros_efectivos(t, extra, t_d, ventana=(0.5, 4.0)):
+    "Funcion que estima Ta, Dp y wc que realmente uso el modelo despues de t_d."
+    t_u = quitar_repetidos(t, extra["Pfric"])[0]
+    serie = {nombre: quitar_repetidos(t, valores)[1] for nombre, valores in extra.items()}
+    m = (t_u >= t_d + ventana[0]) & (t_u <= t_d + ventana[1])
 
-        deteccion = detectar_falla(t, datos["vmeas"])
-        s, t_d = estado(t, datos, deteccion)
-        terminos = terminos_recompensa(t, datos, deteccion, t_d)
-        R, detalle = recompensa(terminos, terminacion(t, datos, t_d), referencias)
+    def ajuste(y, x):
+        x, y = x[m], y[m]
+        return float(np.sum(x * y) / np.sum(x * x))
 
-        print(f"\n{linea}: R = {R:.4f}")
-        for nombre, valor in detalle.items():
-            print(f"   {nombre:15s} = {valor}")
+    return {"Dp": ajuste(serie["Pfric"], serie["damp"]), "Ta": ajuste(serie["s_w"], np.gradient(serie["delta_w"], t_u)),
+        "wc": ajuste(serie["damp"], np.gradient(serie["filt_w"], t_u)),}
+

@@ -148,24 +148,8 @@ def guardar(filas, normalizacion):
     pd.DataFrame(filas).to_csv(carpeta / "cribado.csv", index=False, sep=";", decimal=",")
     return carpeta
 
-# Corrida completa: 44 simulaciones de la linea base con el tamano de referencia
-if __name__ == "__main__":
-    interfaz = InterfazPF()
-    try:
-        filas, norm = normalizar(interfaz, cfg.TAMANO_REFERENCIA)
-        todo_bien = revisar(filas)
-        carpeta = guardar(filas, norm)
-
-        print("\nEscalas s del estado:")
-        for nombre, valor in norm["escalas_estado"].items():
-            print(f"   {nombre:7s} = {valor:.6f}")
-        print("Valores M de la recompensa:")
-        for nombre, valor in norm["referencias_M"].items():
-            print(f"   {nombre:7s} = {valor:.6f}")
-        print("\nArchivos guardados en:", carpeta)
-        print("Resultado:", "TODO EN ORDEN" if todo_bien else "HAY PUNTOS PARA REVISAR")
-    finally:
-        interfaz.restaurar_base()
-        print("Proyecto restaurado.")
-
-
+def cargar_normalizacion(tamano):
+    "Funcion que lee la normalizacion del tamano indicado"
+    with open(cfg.carpeta_tamano(tamano)/"normalizacion.json", encoding="utf-8") as archivo:
+        return json.load(archivo)
+    
