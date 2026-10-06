@@ -68,8 +68,8 @@ DESPEJE_PRUEBA = [0.08, 0.09, 0.1] #Duracion del despeje para pruebas.
 DESPEJE_ROBUSTEZ = [0.120, 0.150] #Duracion del despeje para robustez.
 
 #Casos para graficar:
-LINEA_FIGURAS = "Line13" #Linea para graficar los resultados de la tesis.
-DESPEJE_FIGURAS = 0.1 #Duracion del despeje para graficar los resultados de la tesis.
+LINEA_FIGURAS = "Line13" #Linea utilizada para graficar los resultados de la tesis.
+DESPEJE_FIGURAS = 0.1 #Tiempo de falla utilizado para los resultados de la tesis.
 
 
 # Parametros de la VSM
@@ -82,3 +82,45 @@ RANGOS_ACCION = {    #Rangos de las acciones del agente de RL.
 }
 ORDEN_ACCION = ["Ta", "Dp", "wc"] #Orden de las acciones del agente de RL.
 
+# Deteccion local de la falla.
+UMBRAL_FALLA = 0.9 #Evidencia el inicio de la falla, cuando el umbral cae sobre ese valor [pu]
+VENTANA_DESPEJE = 0.3 #Evidencia el tiempo maximo que el algoritmo identifica la caida de tension como falla. [s]
+SALTO_MINIMO = 0.02 #Salto minimo de tension evidenciado para observar que la falla se despejo (se manipulara) [pu]
+TOLERANCIA_DETENCCION = 0.011 #Error de tolerancia aceptado frente a tiempos reales [s]
+
+# Caracterizacion de las recompensas
+F_NOMINAL = 60 #Frecuencia nominal del sistema [Hz]
+VENTANA_ROCOF = 0.5 #Lapso de medicion en tiempo para evidenciar el RoCoF [s]
+INERCIAS_H = {"Gen1": 6.5, "Gen2": 6.5, "Gen3": 6.175, "Gen4": 6.175} #Inercias de los generadores segun PES-TR18 [s]
+
+PESOS = {"w": 0.25, "rocof": 0.25, "dw12": 0.5} #Pesos de los terminos de la recompensa, pueden ser modificados con Optuna.
+
+LAMBDA_FUERTE = 10 #Penalizaciones fuertes frente a la violacion de los limites de la VSM.
+LIMITE_ROCOF = 1 # Tomando como referencia el proyecto CREG 701-098 (no vigente) [Hz/s]
+LIMITE_CORRIENTE = 1.5 # Limite del convertidor del BESS segun el proyecto CREG 701-098[pu] 
+LIMITE_V_POSFALLA = 0.8 #Limite de tension en el bus de la VSM despues de la falla segun CREG 025 [pu]
+T_V_POSFALLA = 0.7 #Tiempo medido 0.7 segundos despues de la falla para evaluar el limite de tension [s]
+
+LAMBDA_MODERADO = 1 # Penalizaciones moderadas frente a limites en las bandas de operacion.
+BANDA_F = 0.2 #Banda de frecuencia limite en el punto de operacion segun la CREG 025 (59,8 Hz a 60,2 Hz)[Hz] 
+BANDA_V = 0.1 #Banda de tension limite en el punto de operacion segun la CREG 025 (0,9 a 1,1)[pu]
+
+#Terminaciones del episodio anticipadamente
+F_MIN_TERMINACION = 57.5 #Limite minimo de frecuencia definitivo segun la CREG 060 [Hz]
+F_MAX_TERMINACION = 63 #Limite maximo de frecuencia definitivo segun la CREG 060 [Hz]
+ANGULO_MAX = 180 #Diferencia maxima entre el angulo del area 1 y el area 2 [grados]
+C_DIV = None #Castigo por terminar el episodio anticipadamente
+RECORTE_ESTADO = 5 #Cada entrada normalizada tiene un limite maximo de +-5 pu en el rango establecido.
+
+#Tamanos del BESS
+TAMANO_REFERENCIA = 950 # Tamano base donde se valida toda la informacion [MVA]
+TAMANOS_BARRIDO = [950, 750, 550, 350, 150] # Barrido que se hace para evaluar el tamano requerido de la BESS.
+ZETA_MINIMA = 0.08 #Coeficiente de amortiguamiento minimo requerido entre areas.
+def carpeta_tamano(tamano):
+    "Funcion que devuelve una carpeta con los resultados del BESS segun su tamano" 
+    return CARPETA_RESULTADOS/f"{tamano}MVA"
+
+# Prueba rapida (solo se ejecuta si corres este archivo directamente)
+if __name__ == "__main__":
+    for t in TAMANOS_BARRIDO:
+        print(t, "MVA ->", carpeta_tamano(t))
