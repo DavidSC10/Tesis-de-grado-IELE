@@ -150,17 +150,3 @@ def terminacion(t, datos, t_desde):
             if resultado["instante"] is None or instante < resultado["instante"]:
                 resultado.update(terminado = true, causa=causa, instante = instante)
     return resultado
-
-# Prueba con los datos guardados (no necesita PowerFactory)
-if __name__ == "__main__":
-    for linea in ("Line1", "Line13"):
-        archivo = np.load(cfg.CARPETA_RESULTADOS / f"prueba_{linea}.npz")
-        t = archivo["t"]
-        datos = {nombre: archivo[nombre] for nombre in archivo.files if nombre != "t"}
-
-        deteccion = detectar_falla(t, datos["vmeas"])
-        s, t_d = estado(t, datos, deteccion)
-        print(f"{linea}: t_d = {t_d:.3f} s")
-        for nombre, valor in terminos_recompensa(t, datos, deteccion, t_d).items():
-            print(f"   {nombre:15s} = {valor:.6f}")
-        print("   terminacion:", terminacion(t, datos, t_d))

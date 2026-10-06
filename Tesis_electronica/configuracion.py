@@ -88,7 +88,7 @@ ORDEN_ACCION = ["Ta", "Dp", "wc"] #Orden de las acciones del agente de RL.
 UMBRAL_FALLA = 0.9 #Evidencia el inicio de la falla, cuando el umbral cae sobre ese valor [pu]
 VENTANA_DESPEJE = 0.3 #Evidencia el tiempo maximo que el algoritmo identifica la caida de tension como falla. [s]
 SALTO_MINIMO = 0.02 #Salto minimo de tension evidenciado para observar que la falla se despejo (se manipulara) [pu]
-TOLERANCIA_DETENCCION = 0.011 #Error de tolerancia aceptado frente a tiempos reales [s]
+TOLERANCIA_DETECCION = 0.011 #Error de tolerancia aceptado frente a tiempos reales [s]
 
 # Caracterizacion de las recompensas
 F_NOMINAL = 60 #Frecuencia nominal del sistema [Hz]
