@@ -150,3 +150,47 @@ def terminacion(t, datos, t_desde):
             if resultado["instante"] is None or instante < resultado["instante"]:
                 resultado.update(terminado = true, causa=causa, instante = instante)
     return resultado
+
+def recompensa(terminos, resultado_terminacion, referencias, divergio = False):
+    "Funcion que calcula la recompensa final de un episodio, asi como el detalle de cada corrida"
+    
+    #La penalizacion por terminacion.
+    if divergio or resultado_terminacion["terminado"]:
+        causa = "divergencia" if divergio else resultado_terminacion["causa"]
+        R = None if cfg.C_DIV is None else -cfg.C_DIV
+        return R, {"terminado": True, "causa": causa}
+
+    #Terminos de desempeno normalizados.
+    J = {nombre: terminos[f"rms_{nombre}"]/ referencias[nombre] for nombre in cfg.PESOS}
+    desempeno = sum(cfg.PESOS[nombre]*J[nombre] for nombre in cfg.PESOS)
+
+    #Penalizaciones ya normalizadas.
+    penal_fuerte = cfg.LAMBDA_FUERTE * (terminos["p_rocof"] + terminos["p_corriente"] + terminos["p_v_posfalla"])
+    penal_moderada = cfg.LAMBDA_MODERADO * (terminos["p_banda_f"] + terminos["p_banda_v"])
+
+    costo = desempeno + penal_fuerte + penal_moderada
+    detalle = {"terminado": False, **{f"J_{nombre}": valor for nombre, valor in J.items()}, "desempeno": desempeno, 
+               "penal_fuerte": penal_fuerte, "penal_moderada": penal_moderada, "costo": costo}
+    return -costo, detalle
+
+# Prueba con los datos guardados (no necesita PowerFactory)
+if __name__ == "__main__":
+    import json
+    archivo_norm = cfg.carpeta_tamano(cfg.TAMANO_REFERENCIA) / "normalizacion.json"
+    with open(archivo_norm, encoding="utf-8") as archivo:
+        referencias = json.load(archivo)["referencias_M"]
+    print("Referencias M:", referencias)
+
+    for linea in ("Line1", "Line13"):
+        archivo = np.load(cfg.CARPETA_RESULTADOS / f"prueba_{linea}.npz")
+        t = archivo["t"]
+        datos = {nombre: archivo[nombre] for nombre in archivo.files if nombre != "t"}
+
+        deteccion = detectar_falla(t, datos["vmeas"])
+        s, t_d = estado(t, datos, deteccion)
+        terminos = terminos_recompensa(t, datos, deteccion, t_d)
+        R, detalle = recompensa(terminos, terminacion(t, datos, t_d), referencias)
+
+        print(f"\n{linea}: R = {R:.4f}")
+        for nombre, valor in detalle.items():
+            print(f"   {nombre:15s} = {valor}")
