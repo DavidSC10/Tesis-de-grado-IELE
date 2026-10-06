@@ -23,7 +23,7 @@ NOMBRE_VSM = "VSM controller"
 NOMBRE_PLANTA = "Plant Voltage Controller"
 NOMBRE_RESULTADOS = "All calculations"
 NOMBRE_TRAFO_BESS = "TR_BESS"
-NOMBRE_MEDIDOR_CORRIENTE = "Medicion corriente (N_PWM)"
+NOMBRE_MEDIDOR_CORRIENTE = "Medición corriente (N_PWM)"
 GENERADORES = ["Gen1", "Gen2", "Gen3", "Gen4"]
 
 
