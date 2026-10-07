@@ -67,7 +67,8 @@ DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] #rangos d
 #Duracion de la falla para validacion, pruebas y robustez:
 DESPEJE_VALIDACION = [0.08, 0.09, 0.1] #Duracion del despeje para validacion.
 DESPEJE_PRUEBA = [0.08, 0.09, 0.1] #Duracion del despeje para pruebas.
-DESPEJE_ROBUSTEZ = [0.120, 0.150] #Duracion del despeje para robustez.
+DESPEJE_ROBUSTEZ = [0.12, 0.15] #Duracion del despeje para robustez.
+DESPEJES_BARRIDO = [0.08, 0.09, 0.1]   #Despejes del barrido y del mejor conjunto fijo
 
 #Casos para graficar:
 LINEA_FIGURAS = "Line13" #Linea utilizada para graficar los resultados de la tesis.
@@ -78,7 +79,7 @@ DESPEJE_FIGURAS = 0.1 #Tiempo de falla utilizado para los resultados de la tesis
 PARAMETROS_BASE = {"Ta": 6, "Dp": 30, "wc": 0.5} #Valores por defecto (a mano) de la VSM.
 PARAMETROS_FIJOS = {"Ddroop": 0, "kd":20}
 RANGOS_ACCION = {    #Rangos de las acciones del agente de RL.
-    "Ta": (2, 14), #Inercia virtual (Ta = 2H) [s]
+    "Ta": (6, 14), #Inercia virtual (Ta = 2H) [s]
     "Dp": (1, 40), #Tasa de amortiguamiento [pu] 
     "wc": (0.2, 2) #Constante de tiempo del filtro de amortiguamiento [s]
 }
@@ -111,7 +112,7 @@ BANDA_V = 0.1 #Banda de tension limite en el punto de operacion segun la CREG 02
 F_MIN_TERMINACION = 57.5 #Limite minimo de frecuencia definitivo segun la CREG 060 [Hz]
 F_MAX_TERMINACION = 63 #Limite maximo de frecuencia definitivo segun la CREG 060 [Hz]
 ANGULO_MAX = 180 #Diferencia maxima entre el angulo del area 1 y el area 2 [grados]
-C_DIV = None #Castigo por terminar el episodio anticipadamente
+C_DIV = 15.04 #Castigo por terminar el episodio anticipadamente
 RECORTE_ESTADO = 5 #Cada entrada normalizada tiene un limite maximo de +-5 pu en el rango establecido.
 ORDEN_ESTADO = ["w", "df", "rocof", "ddelta", "dp", "dv", "dw12", "caida"]   # orden de las entradas del agente
 

@@ -148,7 +148,7 @@ def terminacion(t, datos, t_desde):
         if mascara.any():
             instante = float(t_u[np.argmax(mascara)])
             if resultado["instante"] is None or instante < resultado["instante"]:
-                resultado.update(terminado = true, causa=causa, instante = instante)
+                resultado.update(terminado = True, causa=causa, instante = instante)
     return resultado
 
 def recompensa(terminos, resultado_terminacion, referencias, divergio = False):

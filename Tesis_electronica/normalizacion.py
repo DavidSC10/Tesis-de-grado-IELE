@@ -12,43 +12,41 @@ import pandas as pd
 import configuracion as cfg
 import senales as sn
 from interfaz_pf import InterfazPF
+from episodio import iniciar_episodio, terminar_episodio
 
 def simular_caso(interfaz, linea, despeje):
-    "Funcion que crea una simulacion de 0 a T_FIN con los parametros actuales"
-    interfaz.limpiar()
-    interfaz.preparar_escenario(linea, despeje)
+    """Una simulacion con los parametros base, con el MISMO procedimiento de un episodio."""
     fila = {"linea": linea, "despeje": despeje, "ok": False, "error": ""}
 
-    #Simulacion completa
-    if not interfaz.iniciar():
-        fila["error"] = "condiciones iniciales"
+    #Deteccion en linea y simulacion hasta t_d
+    _, contexto = iniciar_episodio(interfaz, linea, despeje, escalas=None)
+    if contexto["error"]:
+        fila["error"] = contexto["error"]
         return fila
-    if not interfaz.simular_hasta(cfg.T_FIN):
+
+    #Sin accion hasta el final, guardando las senales
+    resultado = terminar_episodio(interfaz, contexto, None, None, guardar_senales=True)
+    if resultado["divergio"]:
         fila["error"] = "divergencia"
         return fila
-    t, datos = interfaz.leer_resultados(interfaz.senales_episodio())
+    t, datos = resultado["senales"]
 
-    #Arranque en estado estacionario (estado antes de la falla)
-    antes = (t>0) & (t<cfg.T_PREFALLA)
+    #Arranque sin eventos
+    antes = (t > 0.0) & (t < cfg.T_PREFALLA)
     fila["plano_pmeas"] = float(np.ptp(datos["pmeas"][antes]))
     fila["plano_dw12"] = float(np.ptp(sn.delta_w12(datos)[antes]))
 
-    #Deteccion de falla y su error frente a los tiempos reales
-    det = sn.detectar_falla(t, datos["vmeas"])
-    if not det["valida"]:
-        fila["error"] = "deteccion"
-        return fila
-
+    #Deteccion y su error frente a los tiempos reales
+    det = contexto["deteccion"]
     fila["error_inicio"] = det["t_inicio"] - cfg.T_FALLA
     fila["error_despeje"] = det["t_despeje"] - (cfg.T_FALLA + despeje)
     fila["salto"] = det["salto"]
 
-    #Estado, recompensas y terminacion.
-    estado, t_d = sn.estado(t, datos, det)
-    fila["t_d"] = t_d
-    fila.update({f"s_{nombre}": valor for nombre, valor in estado.items()})
-    fila.update(sn.terminos_recompensa(t, datos, det, t_d))
-    fila.update({f"term_{nombre}": valor for nombre, valor in sn.terminacion(t, datos, t_d).items()})
+    #Estado, terminos de la recompensa y terminacion
+    fila["t_d"] = contexto["t_d"]
+    fila.update({f"s_{nombre}": valor for nombre, valor in contexto["estado_crudo"].items()})
+    fila.update(resultado["terminos"])
+    fila.update({f"term_{nombre}": valor for nombre, valor in resultado["terminacion"].items()})
 
     fila["ok"] = True
     return fila
@@ -152,4 +150,30 @@ def cargar_normalizacion(tamano):
     "Funcion que lee la normalizacion del tamano indicado"
     with open(cfg.carpeta_tamano(tamano)/"normalizacion.json", encoding="utf-8") as archivo:
         return json.load(archivo)
-    
+
+# Corrida completa con el procedimiento del episodio, comparando con la normalizacion anterior
+if __name__ == "__main__":
+    try:
+        anterior = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
+    except FileNotFoundError:
+        anterior = None
+
+    interfaz = InterfazPF()
+    try:
+        filas, norm = normalizar(interfaz, cfg.TAMANO_REFERENCIA)
+        todo_bien = revisar(filas)
+        carpeta = guardar(filas, norm)
+
+        for clave, titulo in (("escalas_estado", "Escalas s del estado"),
+                              ("referencias_M", "Valores M de la recompensa")):
+            print(f"\n{titulo} (anterior -> nueva):")
+            for nombre, nuevo in norm[clave].items():
+                viejo = anterior[clave][nombre] if anterior else float("nan")
+                cambio = 100 * (nuevo - viejo) / viejo if anterior else float("nan")
+                print(f"   {nombre:7s}: {viejo:.6f} -> {nuevo:.6f}  ({cambio:+.2f} %)")
+
+        print("\nArchivos guardados en:", carpeta)
+        print("Resultado:", "TODO EN ORDEN" if todo_bien else "HAY PUNTOS PARA REVISAR")
+    finally:
+        interfaz.restaurar_base()
+        print("Proyecto restaurado.")
