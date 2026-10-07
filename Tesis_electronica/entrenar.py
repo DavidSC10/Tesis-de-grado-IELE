@@ -101,3 +101,16 @@ def entrenar_semilla(interfaz, norm, tamano, semilla, episodios = cfg.EPISODIOS,
     with open(archivo_resumen, "w", encoding="utf-8") as archivo:
         json.dump(resumen, archivo, indent=2, ensure_ascii=False)
     return resumen
+
+# Entrenamiento real.
+if __name__ == "__main__":
+    interfaz = InterfazPF()
+    try:
+        norm = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
+        for semilla in cfg.SEMILLAS:
+            r = entrenar_semilla(interfaz, norm, cfg.TAMANO_REFERENCIA, semilla)
+            print(f"Semilla {semilla} terminada: mejor bloque = {r['mejor_bloque']}, "
+                  f"mejor nota = {r['mejor_nota']:.4f}")
+    finally:
+        interfaz.restaurar_base()
+        print("Proyecto restaurado.")

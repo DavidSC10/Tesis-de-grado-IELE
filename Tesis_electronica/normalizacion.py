@@ -164,8 +164,7 @@ if __name__ == "__main__":
         todo_bien = revisar(filas)
         carpeta = guardar(filas, norm)
 
-        for clave, titulo in (("escalas_estado", "Escalas s del estado"),
-                              ("referencias_M", "Valores M de la recompensa")):
+        for clave, titulo in (("escalas_estado", "Escalas s del estado"), ("referencias_M", "Valores M de la recompensa")):
             print(f"\n{titulo} (anterior -> nueva):")
             for nombre, nuevo in norm[clave].items():
                 viejo = anterior[clave][nombre] if anterior else float("nan")
