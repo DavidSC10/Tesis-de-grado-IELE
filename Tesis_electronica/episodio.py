@@ -109,22 +109,3 @@ def ejecutar_episodio(interfaz, linea, despeje, accion, norm, guardar_senales=Fa
                                   guardar_senales, verificar)
     resultado.update(estado=estado, estado_crudo=contexto["estado_crudo"], error="")
     return resultado
-
-# Prueba: verificar que la accion se aplica de verdad (usa PowerFactory)
-if __name__ == "__main__":
-    from interfaz_pf import InterfazPF
-    from normalizacion import cargar_normalizacion
-
-    norm = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
-    interfaz = InterfazPF()
-    try:
-        for linea, accion in [("Line13", {"Ta": 9.0, "Dp": 20.0, "wc": 1.0}),
-                              ("Line3", {"Ta": 3.5, "Dp": 38.0, "wc": 0.3})]:
-            r = ejecutar_episodio(interfaz, linea, 0.100, accion, norm, verificar=True)
-            efectivos = {k: round(v, 3) for k, v in r["parametros_efectivos"].items()}
-            print(f"{linea}: R = {r['R']:.4f}")
-            print(f"   pedida:     {accion}")
-            print(f"   efectivos:  {efectivos} -> verificada: {r['accion_verificada']}")
-    finally:
-        interfaz.restaurar_base()
-        print("Proyecto restaurado.")

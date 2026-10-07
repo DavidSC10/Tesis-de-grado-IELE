@@ -65,9 +65,9 @@ DESPEJE_MIN = 0.08 #Duracion minima del despeje.
 DESPEJE_MAX = 0.1 #Duracion maxima del despeje. 
 DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] #rangos de 80ms a 100ms para el despeje.
 #Duracion de la falla para validacion, pruebas y robustez:
-DESPEJE_VALIDACION = [0.08, 0.09, 0.1] #Duracion del despeje para validacion.
-DESPEJE_PRUEBA = [0.08, 0.09, 0.1] #Duracion del despeje para pruebas.
-DESPEJE_ROBUSTEZ = [0.12, 0.15] #Duracion del despeje para robustez.
+DESPEJES_VALIDACION = [0.08, 0.09, 0.1] #Duracion del despeje para validacion.
+DESPEJES_PRUEBA = [0.08, 0.09, 0.1] #Duracion del despeje para pruebas.
+DESPEJES_ROBUSTEZ = [0.12, 0.15] #Duracion del despeje para robustez.
 DESPEJES_BARRIDO = [0.08, 0.09, 0.1]   #Despejes del barrido y del mejor conjunto fijo
 
 #Casos para graficar:
@@ -120,11 +120,18 @@ ORDEN_ESTADO = ["w", "df", "rocof", "ddelta", "dp", "dv", "dw12", "caida"]   # o
 TAMANO_REFERENCIA = 950 # Tamano base donde se valida toda la informacion [MVA]
 TAMANOS_BARRIDO = [950, 750, 550, 350, 150] # Barrido que se hace para evaluar el tamano requerido de la BESS.
 ZETA_MINIMA = 0.08 #Coeficiente de amortiguamiento minimo requerido entre areas.
+
 def carpeta_tamano(tamano):
     "Funcion que devuelve una carpeta con los resultados del BESS segun su tamano" 
     return CARPETA_RESULTADOS/f"{tamano}MVA"
 
-# Prueba rapida (solo se ejecuta si corres este archivo directamente)
-if __name__ == "__main__":
-    for t in TAMANOS_BARRIDO:
-        print(t, "MVA ->", carpeta_tamano(t))
+#Configuracion para el entrenamiento:
+SEMILLAS = [0, 1, 2]
+EPISODIOS = 3000
+EPISODIOS_INICIALES = 200
+VALIDAR_CADA = 250
+VERIFICAR_CADA = 50
+assert EPISODIOS % VALIDAR_CADA == 0
+
+HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1_000_000, "batch_size": 256, "gamma": 0.99,
+                       "ent_coef": "auto", "train_freq": 1, "gradient_steps": 1, "policy_kwargs": {"net_arch": [256, 256]},}

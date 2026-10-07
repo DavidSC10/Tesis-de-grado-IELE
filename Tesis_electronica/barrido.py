@@ -123,7 +123,7 @@ def cargar_mejor_fijo(tamano):
         return json.load(archivo)
 
 
-# Guardar el mejor conjunto fijo (no necesita PowerFactory)
+#Guarda el mejor conjunto fijo.
 if __name__ == "__main__":
     datos = guardar_mejor_fijo(cfg.TAMANO_REFERENCIA)
     print(json.dumps(datos, indent=2, ensure_ascii=False))

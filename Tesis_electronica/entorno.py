@@ -33,13 +33,13 @@ class EntornoBESS(gym.Env):
         "Funcion que sortea una falla (escenario a evaluar) y simula hasta t_d"
         super().reset(seed=seed)
         options = options or {}
-        for _ in range(10):        # si algo falla antes de t_d, se sortea otra falla
+        for _ in range(10):        #Si algo falla antes de t_d, se sortea otra falla
             linea = options.get("linea") or str(self.np_random.choice(cfg.LINEAS_ENTRENAMIENTO))
             despeje = options.get("despeje") or float(self.np_random.uniform(cfg.DESPEJE_MIN, cfg.DESPEJE_MAX))
             estado, self.contexto = iniciar_episodio(self.interfaz, linea, despeje, self.norm["escalas_estado"])
             if estado is not None:
                 return estado, {"linea": linea, "despeje": despeje, "t_d": self.contexto["t_d"]}
-            if "linea" in options:   # con escenario fijo no tiene sentido sortear otro
+            if "linea" in options:   #Con escenario fijo no tiene sentido sortear otro
                 break
         raise RuntimeError(f"No se pudo iniciar un episodio: {self.contexto['error']}")
 
@@ -51,13 +51,13 @@ class EntornoBESS(gym.Env):
         r = terminar_episodio(self.interfaz, self.contexto, valores, self.norm["referencias_M"],
                               verificar=verificar)
 
-        # Si una verificacion falla, la accion no se aplico: detener todo (error silencioso)
+        # Si una verificacion falla, se detiene todo.
         if verificar and not r["divergio"] and not r["accion_verificada"]:
-            raise RuntimeError(f"La accion no se aplico correctamente: pedida {valores}, "
-                               f"efectiva {r['parametros_efectivos']}")
+            raise RuntimeError(f"La accion no se aplico correctamente: pedida {valores}, " f"efectiva {r['parametros_efectivos']}")
 
-        info = {"linea": r["linea"], "despeje": r["despeje"], "accion": valores, "detalle": r["detalle"], 
-                "divergio": r["divergio"], "verificada": r.get("accion_verificada")}
+        info = {"linea": r["linea"], "despeje": r["despeje"], "accion": valores, "detalle": r["detalle"], "divergio": r["divergio"], 
+                "verificada": r.get("accion_verificada"), "estado_crudo": self.contexto["estado_crudo"]}
+        
         estado_final = np.zeros(self.observation_space.shape, dtype=np.float32)
         return estado_final, float(r["R"]), True, False, info
 
