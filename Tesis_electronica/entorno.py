@@ -65,9 +65,12 @@ class EntornoBESS(gym.Env):
     @staticmethod
     def accion_fisica(a):
         "Funcion que convierte una accion de SAC de [-1, 1] a valores fisicos con los rangos de configuracion"
-        a = np.clip(np.asarray(a, dtype=float), -1.0, 1.0)
+        a = np.clip(np.asarray(a, dtype=float), -1, 1)
         valores = {}
         for i, parametro in enumerate(cfg.ORDEN_ACCION):
             minimo, maximo = cfg.RANGOS_ACCION[parametro]
-            valores[parametro] = float(minimo + (a[i] + 1) / 2 * (maximo - minimo))
+            margen = cfg.MARGEN_ACCION * (maximo - minimo)
+            bajo, alto = minimo - margen, maximo + margen
+            valor = bajo + (a[i] + 1.0) / 2.0 * (alto - bajo)
+            valores[parametro] = float(np.clip(valor, minimo, maximo))
         return valores

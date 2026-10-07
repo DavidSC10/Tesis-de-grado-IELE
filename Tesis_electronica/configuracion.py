@@ -84,6 +84,7 @@ RANGOS_ACCION = {    #Rangos de las acciones del agente de RL.
     "wc": (0.2, 2) #Constante de tiempo del filtro de amortiguamiento [s]
 }
 ORDEN_ACCION = ["Ta", "Dp", "wc"] #Orden de las acciones del agente de RL.
+MARGEN_ACCION = 0.25 #Para que el agente pueda llegar a los bordes mas facilmente.
 
 # Deteccion local de la falla.
 UMBRAL_FALLA = 0.9 #Evidencia el inicio de la falla, cuando el umbral cae sobre ese valor [pu]
@@ -134,4 +135,4 @@ VERIFICAR_CADA = 50
 assert EPISODIOS % VALIDAR_CADA == 0
 
 HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1_000_000, "batch_size": 256, "gamma": 0.99,
-                       "ent_coef": "auto", "train_freq": 1, "gradient_steps": 1, "policy_kwargs": {"net_arch": [256, 256]},}
+                       "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]},}
