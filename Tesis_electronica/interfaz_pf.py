@@ -36,7 +36,9 @@ class InterfazPF:
         self.convertidor = self.app.GetCalcRelevantObjects("*.ElmVscmono")[0]
         self.trafo_bess = self._buscar(self.app.GetCalcRelevantObjects("*.ElmTr2"), cfg.NOMBRE_TRAFO_BESS)
         self.medidor_corriente =  self._buscar(self.app.GetCalcRelevantObjects("*.StaImea"), cfg.NOMBRE_MEDIDOR_CORRIENTE)
-
+        self.barra_poi = self._buscar(self.app.GetCalcRelevantObjects("*.ElmTerm"), cfg.NOMBRE_BARRA_POI)
+        self.registrar_variable(self.barra_poi, cfg.VAR_V_BARRA)
+        
         sincronas = self.app.GetCalcRelevantObjects("*.ElmSym")
         self.generadores = [self._buscar(sincronas, nombre) for nombre in cfg.GENERADORES]
 
@@ -63,6 +65,22 @@ class InterfazPF:
     def leer_parametros(self, nombres):
         "Funcion que devuelve un diccionario con el valor actual del parametro pedido."
         return {nombre: self.vsm.GetAttribute(nombre) for nombre in nombres}
+
+    #Funciones para conectar y desconectar la BESS para evaluar su coeficiente de amortiguamiento (MPM)
+    def conectar_bess(self, conectado=True):
+        "Funcion que conecta (True) o desconecta (False) el BESS -> convertidor y su transformador."
+        self.app.ResetCalculation()
+        self.trafo_bess.outserv = 0 if conectado else 1
+        self.convertidor.outserv = 0
+
+
+    def bess_conectado(self):
+        "Funcion que retorna True si el convertidor y su transformador estan en servicio."
+        return self.trafo_bess.outserv == 0 and self.convertidor.outserv == 0
+
+    def registrar_variable(self, obj, var):
+        "Funcion que agrega una variable al archivo de resultados (si ya esta, no hace nada)."
+        return self.resultados.AddVariable(obj, var)
 
     #Funciones para ajustar los escenarios de falla y su limpieza
     def preparar_escenario(self, linea, despeje):
@@ -134,7 +152,7 @@ class InterfazPF:
         "Funcion que llama a todas las senales que necesita el estado, la recompensa y la terminacion en RL"
         senales = {"w": (self.vsm, cfg.VAR_W), "frec_vsm": (self.vsm, cfg.VAR_FREC_VSM),
                    "angulo_vsm": (self.vsm, cfg.VAR_ANGULO_VSM), "pmeas": (self.vsm, cfg.VAR_PMEAS),
-                   "pcmd": (self.vsm, cfg.VAR_PCMD), "vmeas": (self.planta, cfg.VAR_VMEAS),
+                   "pcmd": (self.vsm, cfg.VAR_PCMD), "vmeas": (self.planta, cfg.VAR_VMEAS), "v_barra": (self.barra_poi, cfg.VAR_V_BARRA),
                    "corriente": (self.medidor_corriente, cfg.VAR_CORRIENTE),}
 
         for gen in self.generadores:
@@ -149,6 +167,7 @@ class InterfazPF:
     def restaurar_base(self):
         "Deja el proyecto en su estado base, con los parametros hechos a mano."
         self.limpiar()
+        self.conectar_bess(True)
         self.fijar_tamano(cfg.TAMANO_REFERENCIA)
         self.fijar_parametros({**cfg.PARAMETROS_BASE, **cfg.PARAMETROS_FIJOS})
         self.preparar_escenario(cfg.LINEA_FIGURAS, cfg.DESPEJE_FIGURAS)

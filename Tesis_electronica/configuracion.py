@@ -42,6 +42,9 @@ VAR_VELOCIDAD_GEN = "s:xspeed" #Velocidad de cada Generador [pu]
 VAR_ANGULO_GEN = "c:firel"  #Angulo del rotor relativo a la referencia  [grados]
 VAR_CORRIENTE = "s:i" #Magnitud de la corriente del convertidor [pu]
 
+NOMBRE_BARRA_POI = "LOAD B" #Barra del punto de conexion del BESS
+VAR_V_BARRA = "m:u" #Magnitud de la tension en una barra [pu]
+
 #Atributos para cambiar el tamano del BESS:
 ATRIBUTO_TAMANO_CONVERTIDOR = "Snom"  #Cambiar el tamano del potencia aparente del convertidor  [MVA]
 ATRIBUTO_TAMANO_TRAFO = "strn" #Cambiar el tamano de potencia reactiva del transformador conectado al BESS [MVA]
