@@ -96,6 +96,7 @@ SALTO_MINIMO = 0.02 #Salto minimo de tension evidenciado para observar que la fa
 TOLERANCIA_DETECCION = 0.011 #Error de tolerancia aceptado frente a tiempos reales [s]
 
 # Caracterizacion de las recompensas
+VERSION_RECOMPENSA = "v3: con penalizacion de zeta >= 8 %"
 F_NOMINAL = 60 #Frecuencia nominal del sistema [Hz]
 VENTANA_ROCOF = 0.5 #Lapso de medicion en tiempo para evidenciar el RoCoF [s]
 INERCIAS_H = {"Gen1": 6.5, "Gen2": 6.5, "Gen3": 6.175, "Gen4": 6.175} #Inercias de los generadores segun PES-TR18 [s]
@@ -116,7 +117,7 @@ BANDA_V = 0.1 #Banda de tension limite en el punto de operacion segun la CREG 02
 F_MIN_TERMINACION = 57.5 #Limite minimo de frecuencia definitivo segun la CREG 060 [Hz]
 F_MAX_TERMINACION = 63 #Limite maximo de frecuencia definitivo segun la CREG 060 [Hz]
 ANGULO_MAX = 180 #Diferencia maxima entre el angulo del area 1 y el area 2 [grados]
-C_DIV = 15.04 #Castigo por terminar el episodio anticipadamente
+C_DIV = 21.38 #Castigo por terminar el episodio anticipadamente
 RECORTE_ESTADO = 5 #Cada entrada normalizada tiene un limite maximo de +-5 pu en el rango establecido.
 ORDEN_ESTADO = ["w", "df", "rocof", "ddelta", "dp", "dv", "dw12", "caida"]   # orden de las entradas del agente
 

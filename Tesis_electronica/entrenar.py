@@ -57,7 +57,8 @@ def entrenar_semilla(interfaz, norm, tamano, semilla, episodios = cfg.EPISODIOS,
             anterior = json.load(archivo)
         if (anterior["hiperparametros"] != cfg.HIPERPARAMETROS_SAC or anterior["episodios"] != episodios
                 or anterior["validar_cada"] != validar_cada or anterior["episodios_iniciales"] != iniciales
-                or anterior.get("margen_accion") != cfg.MARGEN_ACCION):
+                or anterior.get("margen_accion") != cfg.MARGEN_ACCION
+                or anterior.get("version_recompensa") != cfg.VERSION_RECOMPENSA):
             raise RuntimeError(f"La semilla {semilla} se entreno con OTRA configuracion. "
                                f"Borra la carpeta {carpeta} para volver a entrenarla.")
         print(f"Semilla {semilla}: ya estaba terminada con esta misma configuracion, se salta.")
@@ -98,7 +99,7 @@ def entrenar_semilla(interfaz, norm, tamano, semilla, episodios = cfg.EPISODIOS,
     mejor = max(examenes, key=lambda e: e["nota"])
     resumen = {"semilla": semilla, "tamano_mva": tamano, "mejor_bloque": mejor["bloque"], "mejor_nota": mejor["nota"],
                "agente_elegido": f"agente_bloque_{mejor['bloque']:02d}.zip", "episodios": episodios, "validar_cada": validar_cada, 
-               "episodios_iniciales": iniciales,  "margen_accion": cfg.MARGEN_ACCION, "hiperparametros": cfg.HIPERPARAMETROS_SAC, "fecha": datetime.datetime.now().isoformat(timespec="seconds")}
+               "episodios_iniciales": iniciales,  "margen_accion": cfg.MARGEN_ACCION, "hiperparametros": cfg.HIPERPARAMETROS_SAC, "fecha": datetime.datetime.now().isoformat(timespec="seconds"), "version_recompensa": cfg.VERSION_RECOMPENSA,}
     with open(archivo_resumen, "w", encoding="utf-8") as archivo:
         json.dump(resumen, archivo, indent=2, ensure_ascii=False)
     return resumen

@@ -33,10 +33,7 @@ interfaz = InterfazPF()
 try:
     norm = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
     variantes = [("Sin BESS", None),
-                 ("A mano (Ta = 6)", {}),
-                 ("Ta = 2 desde el inicio", {"Ta": 2.0}),
-                 ("Ta = 14 desde el inicio", {"Ta": 14.0}),
-                 ("kd = 0 desde el inicio", {"kd": 0.0})]
+                 ("A mano (Ta = 6)", {})]
 
     for linea, despeje in [("Line5", 0.120), ("Line1", 0.150)]:
         print(f"\n=== {linea}, {despeje * 1000:.0f} ms ===")
@@ -52,12 +49,17 @@ try:
             resumen(nombre, t, datos, sn.terminacion(t, datos, 1.0))
 
         # Ta = 2 solo desde la decision (como si el agente pudiera elegirlo)
-        interfaz.restaurar_base()
-        _, contexto = iniciar_episodio(interfaz, linea, despeje, norm["escalas_estado"])
-        r = terminar_episodio(interfaz, contexto, {"Ta": 2.0, "Dp": 30.0, "wc": 0.5},
-                              norm["referencias_M"], guardar_senales=True)
-        t, datos = r["senales"]
-        resumen("Ta = 2 desde t_d", t, datos, r["terminacion"])
+        # Variantes desde la decision (como si las eligiera el agente), DENTRO del rango permitido
+        for accion in ({"Ta": 6.0, "Dp": 30.0, "wc": 0.5},
+                       {"Ta": 6.0, "Dp": 15.0, "wc": 0.5},
+                       {"Ta": 6.0, "Dp": 5.0, "wc": 0.5},
+                       {"Ta": 6.0, "Dp": 1.0, "wc": 0.5},
+                       {"Ta": 6.0, "Dp": 1.0, "wc": 2.0}):
+            interfaz.restaurar_base()
+            _, contexto = iniciar_episodio(interfaz, linea, despeje, norm["escalas_estado"])
+            r = terminar_episodio(interfaz, contexto, accion, norm["referencias_M"], guardar_senales=True)
+            t, datos = r["senales"]
+            resumen(f"t_d: Dp={accion['Dp']:.0f}, wc={accion['wc']}", t, datos, r["terminacion"])
 finally:
     interfaz.restaurar_base()
     print("\nProyecto restaurado. BESS conectado:", interfaz.bess_conectado())

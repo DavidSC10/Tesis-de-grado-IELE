@@ -76,7 +76,7 @@ def mejor_fijo(interfaz, norm, carpeta):
                                   direction="maximize", sampler=optuna.samplers.TPESampler(seed=SEMILLA))
     if len(estudio.trials) == 0:
         estudio.enqueue_trial(dict(cfg.PARAMETROS_BASE))     # primer intento: la linea base
-    faltan = N_INTENTOS - len(estudio.trials)
+    faltan = N_INTENTOS - len(estudio.get_trials(states=[optuna.trial.TrialState.COMPLETE]))
     if faltan > 0:
         estudio.optimize(lambda intento: objetivo(intento, interfaz, norm), n_trials=faltan)
     estudio.trials_dataframe().to_csv(carpeta / "optuna_mejor_fijo.csv", index=False, sep=";", decimal=",")
@@ -123,7 +123,30 @@ def cargar_mejor_fijo(tamano):
         return json.load(archivo)
 
 
-#Guarda el mejor conjunto fijo.
+# Nuevo mejor conjunto fijo con la recompensa actual, y revision de C_div (usa PowerFactory, ~30 min)
 if __name__ == "__main__":
-    datos = guardar_mejor_fijo(cfg.TAMANO_REFERENCIA)
-    print(json.dumps(datos, indent=2, ensure_ascii=False))
+    norm = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
+    carpeta = cfg.carpeta_tamano(cfg.TAMANO_REFERENCIA)
+    interfaz = InterfazPF()
+    try:
+        estudio = mejor_fijo(interfaz, norm, carpeta)
+        base, mejor = estudio.trials[0], estudio.best_trial
+        print(f"\nLinea base:     {base.params} -> R promedio = {base.value:.4f}")
+        print(f"Mejor conjunto: {mejor.params} -> R promedio = {mejor.value:.4f}")
+        print(f"Mejora frente a la base: {100 * (mejor.value - base.value) / abs(base.value):+.1f} %")
+
+        tabla = estudio.trials_dataframe()
+        peor = tabla["user_attrs_peor_costo_valido"].max()
+        print(f"\nIntentos: {len(tabla)} | con terminaciones: {int((tabla['user_attrs_terminados'] > 0).sum())} | "
+              f"acciones verificadas: {bool(tabla['user_attrs_verificadas'].all())}")
+        print(f"Peor costo valido: {peor:.4f} | C_div actual = {cfg.C_DIV} | "
+              f"2 x peor = {2 * peor:.2f} -> {'C_div SUFICIENTE' if cfg.C_DIV >= 1.5 * peor else 'HAY QUE SUBIR C_div'}")
+        print("\nLos 5 mejores intentos:")
+        print(tabla.sort_values("value", ascending=False).head(5)[
+            ["number", "params_Ta", "params_Dp", "params_wc", "value"]].to_string(index=False))
+
+        datos = guardar_mejor_fijo(cfg.TAMANO_REFERENCIA)
+        print("\nGuardado mejor_fijo.json:", datos["parametros"])
+    finally:
+        interfaz.restaurar_base()
+        print("Proyecto restaurado.")

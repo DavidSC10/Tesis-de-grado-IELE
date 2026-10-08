@@ -164,9 +164,14 @@ def terminos_recompensa(t, datos, deteccion, t_d):
     p_banda_f = promedio(t, exceso_f**2, t_d)
     p_banda_v = promedio(t, exceso_v**2, t_d)
 
+        
+    modo = modo_dominante(t, delta_w12(datos), t_d)
+    zeta = modo["zeta"] if modo["valida"] else None
+    p_zeta = 0.0 if zeta is None else (max(0.0, cfg.ZETA_MINIMA - zeta) / cfg.ZETA_MINIMA) ** 2
+
     return {"rms_w": rms_w, "rms_rocof": rms_rocof, "rms_dw12": rms_dw12, "p_rocof": p_rocof, "p_corriente": p_corriente, 
             "p_v_posfalla": p_v_posfalla, "p_banda_f": p_banda_f, "p_banda_v": p_banda_v, "pico_rocof_gen": pico_rocof, 
-            "pico_corriente": pico_i, "v_700ms": v_700,}
+            "pico_corriente": pico_i, "v_700ms": v_700,"p_zeta": p_zeta, "zeta": zeta,}
 
 def terminacion(t, datos, t_desde):
     "Funcion que analiza las senales del estado en el tiempo t, y define si el episodio termina antes de tiempo"
@@ -209,6 +214,8 @@ def metricas_fisicas(t, datos, t_despeje, t_d, con_bess=True):
     tiempo_fuera_f = _integral(t_f[m], fuera[m])
 
     term = terminacion(t, datos, t_d)
+    if term["terminado"]:            
+        modo = {"valida": False, "zeta": None, "f": None, "error_ajuste": None}
     r = {
         "zeta": modo["zeta"], "f_modo": modo["f"], "error_prony": modo["error_ajuste"],
         "pico_rocof_gen": pico_rocof,
@@ -244,7 +251,7 @@ def recompensa(terminos, resultado_terminacion, referencias, divergio = False):
     desempeno = sum(cfg.PESOS[nombre]*J[nombre] for nombre in cfg.PESOS)
 
     #Penalizaciones ya normalizadas.
-    penal_fuerte = cfg.LAMBDA_FUERTE * (terminos["p_rocof"] + terminos["p_corriente"] + terminos["p_v_posfalla"])
+    penal_fuerte = cfg.LAMBDA_FUERTE * (terminos["p_rocof"] + terminos["p_corriente"] + terminos["p_v_posfalla"] + terminos["p_zeta"])
     penal_moderada = cfg.LAMBDA_MODERADO * (terminos["p_banda_f"] + terminos["p_banda_v"])
 
     costo = desempeno + penal_fuerte + penal_moderada
@@ -269,3 +276,27 @@ def parametros_efectivos(t, extra, t_d, ventana=(0.5, 4.0)):
 
     return {"Dp": ajuste(serie["Pfric"], serie["damp"]), "Ta": ajuste(serie["s_w"], np.gradient(serie["delta_w"], t_u)),
         "wc": ajuste(serie["damp"], np.gradient(serie["filt_w"], t_u)),}
+
+# Prueba de la recompensa con la penalizacion de zeta (no necesita PowerFactory)
+if __name__ == "__main__":
+    import json
+    with open(cfg.carpeta_tamano(cfg.TAMANO_REFERENCIA) / "normalizacion.json", encoding="utf-8") as archivo:
+        referencias = json.load(archivo)["referencias_M"]
+
+    # 1) La formula de la penalizacion, con valores conocidos
+    for zeta in (0.12, 0.08, 0.06, 0.03):
+        p = (max(0.0, cfg.ZETA_MINIMA - zeta) / cfg.ZETA_MINIMA) ** 2
+        print(f"zeta = {100 * zeta:4.1f} % -> penalizacion = {p:.4f} -> x lambda = {cfg.LAMBDA_FUERTE * p:.3f}")
+
+    # 2) Los episodios guardados de la linea base (Line1 con 89 ms y Line13 con 100 ms)
+    for linea in ("Line1", "Line13"):
+        archivo = np.load(cfg.CARPETA_RESULTADOS / f"prueba_{linea}.npz")
+        t = archivo["t"]
+        datos = {nombre: archivo[nombre] for nombre in archivo.files if nombre != "t"}
+        deteccion = detectar_falla(t, datos["vmeas"])
+        _, t_d = estado(t, datos, deteccion)
+        terminos = terminos_recompensa(t, datos, deteccion, t_d)
+        R, detalle = recompensa(terminos, terminacion(t, datos, t_d), referencias)
+        print(f"\n{linea}: zeta = {100 * terminos['zeta']:.2f} % | p_zeta = {terminos['p_zeta']:.4f} | R = {R:.4f}")
+        for nombre, valor in detalle.items():
+            print(f"   {nombre:15s} = {valor}")
