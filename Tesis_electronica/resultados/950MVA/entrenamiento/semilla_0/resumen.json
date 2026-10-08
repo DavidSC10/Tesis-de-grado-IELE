@@ -1,0 +1,27 @@
+{
+  "semilla": 0,
+  "tamano_mva": 950,
+  "mejor_bloque": 12,
+  "mejor_nota": -1.1778543708511908,
+  "agente_elegido": "agente_bloque_12.zip",
+  "episodios": 3000,
+  "validar_cada": 250,
+  "episodios_iniciales": 200,
+  "margen_accion": 0.25,
+  "hiperparametros": {
+    "learning_rate": 0.0003,
+    "buffer_size": 1000000,
+    "batch_size": 256,
+    "gamma": 0.99,
+    "ent_coef": "auto",
+    "train_freq": 1,
+    "gradient_steps": 4,
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ]
+    }
+  },
+  "fecha": "2026-10-07T20:17:19"
+}
