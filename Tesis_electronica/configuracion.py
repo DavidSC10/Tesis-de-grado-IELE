@@ -125,6 +125,8 @@ ORDEN_ESTADO = ["w", "df", "rocof", "ddelta", "dp", "dv", "dw12", "caida"]   # o
 TAMANO_REFERENCIA = 950 # Tamano base donde se valida toda la informacion [MVA]
 TAMANOS_BARRIDO = [950, 750, 550, 350, 150] # Barrido que se hace para evaluar el tamano requerido de la BESS.
 ZETA_MINIMA = 0.08 #Coeficiente de amortiguamiento minimo requerido entre areas.
+TAMANOS_DIMENSIONAMIENTO = [750, 550, 350, 150]   # [MVA] los que faltan (950 ya esta hecho)
+SEMILLAS_DIMENSIONAMIENTO = [0]                          # semillas por tamano (fijadas de antemano)
 
 def carpeta_tamano(tamano):
     "Funcion que devuelve una carpeta con los resultados del BESS segun su tamano" 

@@ -29,10 +29,10 @@ def escenarios_evaluacion():
     return escenarios
 
 
-def cargar_agentes(tamano):
+def cargar_agentes(tamano, semillas = None):
     " Funcion que carga la mejor version del agente de cada semilla (segun su resumen.json)."
     agentes = {}
-    for semilla in cfg.SEMILLAS:
+    for semilla in (semillas or cfg.SEMILLAS):
         carpeta = carpeta_semilla(tamano, semilla)
         with open(carpeta / "resumen.json", encoding="utf-8") as archivo:
             resumen = json.load(archivo)
@@ -77,16 +77,17 @@ def episodio_con_bess(interfaz, linea, despeje, norm, decidir):
     return fila, (t, datos)
 
 
-def evaluar(interfaz, norm, tamano, escenarios=None):
+def evaluar(interfaz, norm, tamano, escenarios=None, semillas = None):
     "Funcion que recorre los escenarios con todos los metodos. Devuelve la tabla de metricas."
     escenarios = escenarios or escenarios_evaluacion()
+    interfaz.fijar_tamano(tamano)       
     carpeta = cfg.carpeta_tamano(tamano) / "evaluacion"
     (carpeta / "senales").mkdir(parents=True, exist_ok=True)
 
     mejor = cargar_mejor_fijo(tamano)["parametros"]
     metodos = {"a_mano": lambda estado: None,
                "mejor_fijo": lambda estado: dict(mejor)}
-    for nombre, modelo in cargar_agentes(tamano).items():
+    for nombre, modelo in cargar_agentes(tamano, semillas).items():
         metodos[nombre] = lambda estado, m=modelo: EntornoBESS.accion_fisica(m.predict(estado, deterministic=True)[0])
 
     filas = []

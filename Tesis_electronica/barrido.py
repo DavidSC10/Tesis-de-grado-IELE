@@ -69,17 +69,17 @@ def objetivo(intento, interfaz, norm, escenarios=None):
                           max((f["costo"] for f in filas if "costo" in f), default=float("nan")))
     return float(np.mean(recompensas))
 
-def mejor_fijo(interfaz, norm, carpeta):
-    " Funcion que busca con Optuna el conjunto fijo con mayor recompensa promedio."
-    almacen = f"sqlite:///{(carpeta / 'optuna_mejor_fijo.db').as_posix()}"
-    estudio = optuna.create_study(study_name="mejor_fijo", storage=almacen, load_if_exists=True,
-                                  direction="maximize", sampler=optuna.samplers.TPESampler(seed=SEMILLA))
-    if len(estudio.trials) == 0:
+def mejor_fijo(interfaz, norm, carpeta, nombre="mejor_fijo", semilla=SEMILLA, incluir_base=True):
+    " Funcion que busca con Optuna el conjunto fijo con mayor recompensa promedio a traves de Optuna."
+    almacen = f"sqlite:///{(carpeta / f'optuna_{nombre}.db').as_posix()}"
+    estudio = optuna.create_study(study_name=nombre, storage=almacen, load_if_exists=True,
+                                  direction="maximize", sampler=optuna.samplers.TPESampler(seed=semilla))
+    if incluir_base and len(estudio.trials) == 0:
         estudio.enqueue_trial(dict(cfg.PARAMETROS_BASE))     # primer intento: la linea base
     faltan = N_INTENTOS - len(estudio.get_trials(states=[optuna.trial.TrialState.COMPLETE]))
     if faltan > 0:
         estudio.optimize(lambda intento: objetivo(intento, interfaz, norm), n_trials=faltan)
-    estudio.trials_dataframe().to_csv(carpeta / "optuna_mejor_fijo.csv", index=False, sep=";", decimal=",")
+    estudio.trials_dataframe().to_csv(carpeta / f"optuna_{nombre}.csv", index=False, sep=";", decimal=",")
     return estudio
 
 def potencial_adaptacion(interfaz, norm, carpeta, mejor_global):
@@ -123,30 +123,21 @@ def cargar_mejor_fijo(tamano):
         return json.load(archivo)
 
 
-# Nuevo mejor conjunto fijo con la recompensa actual, y revision de C_div (usa PowerFactory, ~30 min)
+# Comprobacion independiente del mejor conjunto fijo (usa PowerFactory, ~30 min)
 if __name__ == "__main__":
     norm = cargar_normalizacion(cfg.TAMANO_REFERENCIA)
     carpeta = cfg.carpeta_tamano(cfg.TAMANO_REFERENCIA)
     interfaz = InterfazPF()
     try:
-        estudio = mejor_fijo(interfaz, norm, carpeta)
-        base, mejor = estudio.trials[0], estudio.best_trial
-        print(f"\nLinea base:     {base.params} -> R promedio = {base.value:.4f}")
-        print(f"Mejor conjunto: {mejor.params} -> R promedio = {mejor.value:.4f}")
-        print(f"Mejora frente a la base: {100 * (mejor.value - base.value) / abs(base.value):+.1f} %")
-
+        estudio = mejor_fijo(interfaz, norm, carpeta, nombre="comprobacion", semilla=7, incluir_base=False)
+        mejor = estudio.best_trial
+        print(f"\nComprobacion (semilla 7, sin la linea base): {mejor.params} -> R promedio = {mejor.value:.4f}")
+        print("Referencia (mejor fijo anterior = ajuste a mano): R promedio = -1.3264")
         tabla = estudio.trials_dataframe()
-        peor = tabla["user_attrs_peor_costo_valido"].max()
-        print(f"\nIntentos: {len(tabla)} | con terminaciones: {int((tabla['user_attrs_terminados'] > 0).sum())} | "
-              f"acciones verificadas: {bool(tabla['user_attrs_verificadas'].all())}")
-        print(f"Peor costo valido: {peor:.4f} | C_div actual = {cfg.C_DIV} | "
-              f"2 x peor = {2 * peor:.2f} -> {'C_div SUFICIENTE' if cfg.C_DIV >= 1.5 * peor else 'HAY QUE SUBIR C_div'}")
-        print("\nLos 5 mejores intentos:")
+        print("\nLos 5 mejores intentos de la comprobacion:")
         print(tabla.sort_values("value", ascending=False).head(5)[
             ["number", "params_Ta", "params_Dp", "params_wc", "value"]].to_string(index=False))
-
-        datos = guardar_mejor_fijo(cfg.TAMANO_REFERENCIA)
-        print("\nGuardado mejor_fijo.json:", datos["parametros"])
+        print(f"\nPeor costo valido: {tabla['user_attrs_peor_costo_valido'].max():.4f} (C_div = {cfg.C_DIV})")
     finally:
         interfaz.restaurar_base()
         print("Proyecto restaurado.")

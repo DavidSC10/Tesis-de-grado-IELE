@@ -64,6 +64,7 @@ def entrenar_semilla(interfaz, norm, tamano, semilla, episodios = cfg.EPISODIOS,
         print(f"Semilla {semilla}: ya estaba terminada con esta misma configuracion, se salta.")
         return anterior
     carpeta.mkdir(parents=True, exist_ok=True)
+    interfaz.fijar_tamano(tamano)    
 
     #Se introduce el entorno BESS y el modelo que se va a utilizar.
     entorno = EntornoBESS(interfaz, norm, verificar_cada=cfg.VERIFICAR_CADA)
