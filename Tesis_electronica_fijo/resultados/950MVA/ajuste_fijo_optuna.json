@@ -1,0 +1,29 @@
+{
+  "tamano_mva": 950,
+  "parametros": {
+    "Ta": 6.0039349837946085,
+    "Dp": 40.09368333601738,
+    "wc": 0.2753254697194881
+  },
+  "R_promedio": -9.018112207995348,
+  "mejor_R_promedio": -9.018112207995348,
+  "mejor_peor_costo_valido": 4.361011551548731,
+  "mejor_perdidas_150": 1,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.08869983649924158,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -10.862659130163832,
+  "base_R_promedio": -10.862659130163832,
+  "base_peor_costo_valido": 11.30165307272491,
+  "base_perdidas_150": 1,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.07168926819058326,
+  "mejor_que_cumple": null,
+  "n_intentos": 200,
+  "lambda_zeta": 10,
+  "version_recompensa": "v8: ajuste fijo, escalon de zeta en 8 % estricto; robustez (150 ms) = supervivencia + desempeno"
+}

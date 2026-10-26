@@ -1,0 +1,41 @@
+{
+  "tamano_mva": 400,
+  "parametros": {
+    "Ta": 10.948757103788061,
+    "Dp": 46.451592639903986,
+    "wc": 0.33881927780329935
+  },
+  "R_promedio": -1.3588990674867973,
+  "mejor_R_promedio": -1.3588990674867973,
+  "mejor_peor_costo_valido": 3.053592412795062,
+  "mejor_perdidas_150": 0,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.08057301209045918,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -5.411393005439178,
+  "base_R_promedio": -5.411393005439178,
+  "base_peor_costo_valido": 13.250233716716208,
+  "base_perdidas_150": 0,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.0457712434916897,
+  "mejor_que_cumple": {
+    "numero": 192,
+    "parametros": {
+      "Ta": 10.948757103788061,
+      "Dp": 46.451592639903986,
+      "wc": 0.33881927780329935
+    },
+    "R_promedio": -1.3588990674867973,
+    "peor_costo_valido": 3.053592412795062,
+    "perdidas_150": 0,
+    "verificadas": true,
+    "zeta_min_normal": 0.08057301209045918
+  },
+  "n_intentos": 200,
+  "lambda_zeta": 10,
+  "version_recompensa": "v8: ajuste fijo, escalon de zeta en 8 % estricto; robustez (150 ms) = supervivencia + desempeno"
+}

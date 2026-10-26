@@ -1,0 +1,41 @@
+{
+  "tamano_mva": 550,
+  "parametros": {
+    "Ta": 10.344056629471613,
+    "Dp": 35.68939956274795,
+    "wc": 0.3916000641724955
+  },
+  "R_promedio": -1.6709443709897387,
+  "mejor_R_promedio": -1.6709443709897387,
+  "mejor_peor_costo_valido": 6.978771329136041,
+  "mejor_perdidas_150": 0,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.08175171085106626,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -4.928128016947493,
+  "base_R_promedio": -4.928128016947493,
+  "base_peor_costo_valido": 15.58528221519119,
+  "base_perdidas_150": 0,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.05223330474007965,
+  "mejor_que_cumple": {
+    "numero": 21,
+    "parametros": {
+      "Ta": 10.344056629471613,
+      "Dp": 35.68939956274795,
+      "wc": 0.3916000641724955
+    },
+    "R_promedio": -1.6709443709897387,
+    "peor_costo_valido": 6.978771329136041,
+    "perdidas_150": 0,
+    "verificadas": true,
+    "zeta_min_normal": 0.08175171085106626
+  },
+  "n_intentos": 60,
+  "lambda_zeta": 10,
+  "version_recompensa": "v5: ajuste fijo, zeta con escalon (umbral 7,95 %)"
+}

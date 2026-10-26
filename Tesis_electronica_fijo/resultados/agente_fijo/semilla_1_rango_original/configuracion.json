@@ -1,0 +1,44 @@
+{
+  "episodios_por_bloque": 250,
+  "episodios_iniciales": 50,
+  "hiperparametros": {
+    "learning_rate": 0.0003,
+    "buffer_size": 1000000,
+    "batch_size": 256,
+    "gamma": 0.99,
+    "ent_coef": "auto",
+    "train_freq": 1,
+    "gradient_steps": 8,
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ]
+    }
+  },
+  "margen_accion": 0.25,
+  "version_recompensa": "v6: ajuste fijo, escalon de zeta; robustez (150 ms) = supervivencia + desempeno",
+  "lambda_zeta": 10,
+  "tamanos": [
+    150,
+    200,
+    300,
+    350,
+    500,
+    550,
+    600,
+    750,
+    800,
+    900,
+    950
+  ],
+  "lineas": [
+    "Line13",
+    "Line11",
+    "Line3",
+    "Line5"
+  ],
+  "peso_robustez": 0.25,
+  "fallas_por_episodio": 8,
+  "c_div": 121
+}

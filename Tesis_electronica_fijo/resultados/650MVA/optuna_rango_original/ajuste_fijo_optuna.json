@@ -1,0 +1,41 @@
+{
+  "tamano_mva": 650,
+  "parametros": {
+    "Ta": 12.937624444377404,
+    "Dp": 39.38311208087755,
+    "wc": 0.8322016967416532
+  },
+  "R_promedio": -2.1709410094324237,
+  "mejor_R_promedio": -2.1709410094324237,
+  "mejor_peor_costo_valido": 10.473370334631136,
+  "mejor_perdidas_150": 0,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.09850651885437767,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -10.758849572441129,
+  "base_R_promedio": -10.758849572441129,
+  "base_peor_costo_valido": 12.203175166772922,
+  "base_perdidas_150": 1,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.05693278766606403,
+  "mejor_que_cumple": {
+    "numero": 50,
+    "parametros": {
+      "Ta": 12.937624444377404,
+      "Dp": 39.38311208087755,
+      "wc": 0.8322016967416532
+    },
+    "R_promedio": -2.1709410094324237,
+    "peor_costo_valido": 10.473370334631136,
+    "perdidas_150": 0,
+    "verificadas": true,
+    "zeta_min_normal": 0.09850651885437767
+  },
+  "n_intentos": 60,
+  "lambda_zeta": 10,
+  "version_recompensa": "v6: ajuste fijo, escalon de zeta; robustez (150 ms) = supervivencia + desempeno"
+}
