@@ -132,6 +132,17 @@ def cargar_mejor_fijo(tamano):
 ESCENARIOS_OPTUNA_FIJO = [(linea, despeje) for linea in cfg.LINEAS_ENTRENAMIENTO
                           for despeje in (0.080, 0.090, 0.100, cfg.DESPEJE_ROBUSTEZ_FIJO)]
 
+# Escenarios del ORACULO: las 6 lineas (incluidas las de prueba). Solo como referencia, no entra en la comparacion
+ESCENARIOS_OPTUNA_ORACULO = [(linea, despeje) for linea in cfg.LINEAS_ENTRENAMIENTO + ["Line8", "Line1"]
+                             for despeje in (0.080, 0.090, 0.100, cfg.DESPEJE_ROBUSTEZ_FIJO)]
+
+
+def carpeta_busqueda(tamano, oraculo=False):
+    """Carpeta de la busqueda: la del tamano (comparacion) o su subcarpeta optuna_oraculo."""
+    carpeta = cfg.carpeta_tamano(tamano) / "optuna_oraculo" if oraculo else cfg.carpeta_tamano(tamano)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    return carpeta
+
 
 def resumen_ajuste(filas):
     """Resume los episodios de un ajuste: recompensa promedio, zeta minimo (despejes normales),
@@ -159,11 +170,12 @@ def cumple_zeta(zeta_min):
     return zeta_min is not None and zeta_min >= cfg.ZETA_MINIMA
 
 
-def objetivo_fijo(intento, interfaz, tamano, referencias):
-    """Un intento de Optuna: el ajuste propuesto, fijo desde el inicio, en los 16 escenarios."""
+def objetivo_fijo(intento, interfaz, tamano, referencias, oraculo=False):
+    """Un intento de Optuna: el ajuste propuesto, fijo desde el inicio, en los 16 escenarios (24 en el oraculo)."""
     parametros = {p: intento.suggest_float(p, *cfg.RANGOS_ACCION[p]) for p in cfg.ORDEN_ACCION}
+    escenarios = ESCENARIOS_OPTUNA_ORACULO if oraculo else ESCENARIOS_OPTUNA_FIJO
     filas = [ejecutar_episodio_fijo(interfaz, tamano, linea, despeje, parametros, referencias, verificar=True)
-             for linea, despeje in ESCENARIOS_OPTUNA_FIJO]
+             for linea, despeje in escenarios]
     res = resumen_ajuste(filas)
     for nombre, valor in res.items():
         intento.set_user_attr(nombre, valor)
@@ -172,9 +184,9 @@ def objetivo_fijo(intento, interfaz, tamano, referencias):
     return res["R_promedio"]
 
 
-def ajuste_fijo_optuna(interfaz, tamano, n_intentos=N_INTENTOS_FIJO, semilla=SEMILLA, max_nuevos=None):
+def ajuste_fijo_optuna(interfaz, tamano, n_intentos=N_INTENTOS_FIJO, semilla=SEMILLA, max_nuevos=None, oraculo=False):
     """Busca con Optuna el mejor ajuste fijo para un tamano (el ajuste a mano como primer intento)."""
-    carpeta = cfg.carpeta_tamano(tamano)
+    carpeta = carpeta_busqueda(tamano, oraculo)
     referencias = cargar_normalizacion(tamano)["referencias_M"]
     cfg.C_DIV = C_DIV_INICIAL
     almacen = f"sqlite:///{(carpeta / 'optuna_fijo.db').as_posix()}"
@@ -189,14 +201,14 @@ def ajuste_fijo_optuna(interfaz, tamano, n_intentos=N_INTENTOS_FIJO, semilla=SEM
     if max_nuevos is not None:
         faltan = min(faltan, max_nuevos)
     if faltan > 0:
-        estudio.optimize(lambda intento: objetivo_fijo(intento, interfaz, tamano, referencias), n_trials=faltan)
+        estudio.optimize(lambda intento: objetivo_fijo(intento, interfaz, tamano, referencias, oraculo), n_trials=faltan)
     estudio.trials_dataframe().to_csv(carpeta / "optuna_fijo.csv", index=False, sep=";", decimal=",")
     return estudio
 
 
-def guardar_ajuste_fijo(tamano, estudio):
+def guardar_ajuste_fijo(tamano, estudio, oraculo=False):
     """Guarda el mejor ajuste (ajuste_fijo_optuna.json) y el C_div del tamano (c_div_fijo.json)."""
-    carpeta = cfg.carpeta_tamano(tamano)
+    carpeta = carpeta_busqueda(tamano, oraculo)
     completos = estudio.get_trials(states=[optuna.trial.TrialState.COMPLETE])
     mejor, base = estudio.best_trial, completos[0]
     cumplen = [i for i in completos if cumple_zeta(i.user_attrs["zeta_min_normal"])
@@ -234,15 +246,18 @@ def imprimir_resumen(tamano, datos, c_div):
 
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) == 3:
-        # Modo trozo (lo usa el lanzador): python barrido.py <tamano> <intentos_nuevos>
+    if len(sys.argv) >= 3:
+        # Modo trozo (lo usa el lanzador): python barrido.py <tamano> <intentos_nuevos> [oraculo]
         tamano, max_nuevos = int(sys.argv[1]), int(sys.argv[2])
+        oraculo = len(sys.argv) >= 4 and sys.argv[3] == "oraculo"
         interfaz = InterfazPF()
         try:
-            estudio = ajuste_fijo_optuna(interfaz, tamano, max_nuevos=max_nuevos)
+            estudio = ajuste_fijo_optuna(interfaz, tamano, max_nuevos=max_nuevos, oraculo=oraculo)
             completos = len(estudio.get_trials(states=[optuna.trial.TrialState.COMPLETE]))
             if completos >= N_INTENTOS_FIJO:          # el tamano termino: informe final
-                datos, c_div = guardar_ajuste_fijo(tamano, estudio)
+                datos, c_div = guardar_ajuste_fijo(tamano, estudio, oraculo)
+                if oraculo:
+                    print("\n*** ORACULO (6 lineas): referencia, no entra en la comparacion ***")
                 imprimir_resumen(tamano, datos, c_div)
         finally:
             interfaz.restaurar_base()

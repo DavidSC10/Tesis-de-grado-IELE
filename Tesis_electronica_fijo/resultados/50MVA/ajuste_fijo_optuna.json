@@ -1,0 +1,29 @@
+{
+  "tamano_mva": 50,
+  "parametros": {
+    "Ta": 19.360959884766892,
+    "Dp": 76.2333309843625,
+    "wc": 0.2011099603532793
+  },
+  "R_promedio": -9.398698303338392,
+  "mejor_R_promedio": -9.398698303338392,
+  "mejor_peor_costo_valido": 24.639706943738904,
+  "mejor_perdidas_150": 0,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.03991480084249089,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -19.530886280211703,
+  "base_R_promedio": -19.530886280211703,
+  "base_peor_costo_valido": 29.724247572814946,
+  "base_perdidas_150": 0,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.026454553562814637,
+  "mejor_que_cumple": null,
+  "n_intentos": 200,
+  "lambda_zeta": 10,
+  "version_recompensa": "v9: escalon de zeta en 8 % + pendiente lineal 2; accion tanh empinada k=2 sin margen; robustez = supervivencia"
+}

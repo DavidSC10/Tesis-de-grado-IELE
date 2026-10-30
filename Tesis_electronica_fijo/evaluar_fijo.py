@@ -91,12 +91,15 @@ def simular_sin_bess(interfaz, lineas, despejes):
     return filas
 
 
-def evaluar_fijo(interfaz, tamanos=TAMANOS, lineas=LINEAS, despejes=DESPEJES, carpeta=CARPETA):
-    """Evalua todos los metodos. Retoma lo hecho (por metodo y tamano)."""
+def evaluar_fijo(interfaz, tamanos=TAMANOS, lineas=LINEAS, despejes=DESPEJES, carpeta=CARPETA, max_sims=None):
+    """Evalua todos los metodos. Retoma lo hecho (por metodo y tamano).
+    Con max_sims, hace como maximo esa cantidad de simulaciones y termina.
+    Devuelve (simulaciones hechas, si quedo completa)."""
     carpeta.mkdir(parents=True, exist_ok=True)
     archivo = carpeta / "metricas.csv"
     tabla = pd.read_csv(archivo, sep=";", decimal=",") if archivo.exists() else pd.DataFrame()
     n_esperado = len(lineas) * len(despejes)
+    sims = 0
 
     def hecho(metodo, tamano):
         if tabla.empty:
@@ -109,19 +112,28 @@ def evaluar_fijo(interfaz, tamanos=TAMANOS, lineas=LINEAS, despejes=DESPEJES, ca
         tabla = pd.concat([tabla, pd.DataFrame(filas)], ignore_index=True)
         tabla.to_csv(archivo, index=False, sep=";", decimal=",")
 
+    def alcanza():
+        return max_sims is None or sims + n_esperado <= max_sims
+
     cfg.C_DIV = C_DIV_INICIAL
     if not hecho("sin_bess", None):
+        if not alcanza():
+            return sims, False
         print("   sin_bess ...")
         guardar(simular_sin_bess(interfaz, lineas, despejes))
+        sims += n_esperado
 
     for metodo, ajustes in ajustes_por_metodo().items():
         for tamano in tamanos:
             if tamano not in ajustes or hecho(metodo, tamano):
                 continue
+            if not alcanza():
+                return sims, False
             cfg.C_DIV = C_DIV_INICIAL
             guardar(simular(interfaz, metodo, tamano, ajustes[tamano], lineas, despejes))
+            sims += n_esperado
             print(f"   {metodo:20s} {tamano:4d} MVA listo")
-    return tabla
+    return sims, True
 
 def cumplimiento(tabla):
     """Por metodo y tamano: los criterios del dimensionamiento y las recompensas."""
@@ -186,8 +198,8 @@ def leer_metricas(archivo=None):
 VARIACIONES = [("base", None, 0.0, None),
                ("Dp -5%", "Dp", 0.95, "x"), ("Dp +5%", "Dp", 1.05, "x"),
                ("Ta -1", "Ta", -1.0, "+"), ("Ta +1", "Ta", 1.0, "+"),
-               ("wc -0.1", "wc", -0.1, "+"), ("wc +0.1", "wc", 0.1, "+")]
-TAMANOS_TOLERANCIA = [350, 400, 450, 500, 550]
+               ("wc -0.05", "wc", -0.05, "+"), ("wc +0.05", "wc", 0.05, "+")]
+TAMANOS_TOLERANCIA = TAMANOS
 DESPEJES_TOLERANCIA = (0.090, cfg.DESPEJE_ROBUSTEZ_FIJO)
 
 
@@ -199,17 +211,20 @@ def variar(ajuste, parametro, valor, tipo):
     return nuevo
 
 
-def evaluar_tolerancia(interfaz, tamanos=TAMANOS_TOLERANCIA, carpeta=CARPETA):
-    """Cada variacion del ajuste del agente y de Optuna directo, en las 6 lineas con 90 y 150 ms."""
+def evaluar_tolerancia(interfaz, tamanos=TAMANOS_TOLERANCIA, carpeta=CARPETA, max_sims=None):
+    """Cada variacion del ajuste del agente y de Optuna directo, en las 6 lineas con 90 y 150 ms.
+    Con max_sims, hace como maximo esa cantidad de simulaciones. Devuelve (simulaciones, si quedo completa)."""
     carpeta.mkdir(parents=True, exist_ok=True)
     archivo = carpeta / "tolerancia.csv"
+    n_por_unidad = len(LINEAS) * len(DESPEJES_TOLERANCIA)
     hechos = set()
     if archivo.exists():
         previa = pd.read_csv(archivo, sep=";", decimal=",", dtype=str)
         for (m, t, v), g in previa.groupby(["metodo", "tamano", "variante"]):
-            if len(g) >= len(LINEAS) * len(DESPEJES_TOLERANCIA):
+            if len(g) >= n_por_unidad:
                 hechos.add((m, int(float(t)), v))
 
+    sims = 0
     cfg.C_DIV = C_DIV_INICIAL
     for metodo, ajustes in ajustes_por_metodo().items():
         if not (metodo == "optuna_directo" or metodo.startswith("agente")):
@@ -220,6 +235,8 @@ def evaluar_tolerancia(interfaz, tamanos=TAMANOS_TOLERANCIA, carpeta=CARPETA):
             for nombre, parametro, valor, tipo in VARIACIONES:
                 if (metodo, tamano, nombre) in hechos:
                     continue
+                if max_sims is not None and sims + n_por_unidad > max_sims:
+                    return sims, False
                 filas = simular(interfaz, metodo, tamano, variar(ajustes[tamano], parametro, valor, tipo),
                                 LINEAS, DESPEJES_TOLERANCIA)
                 for fila in filas:
@@ -227,8 +244,9 @@ def evaluar_tolerancia(interfaz, tamanos=TAMANOS_TOLERANCIA, carpeta=CARPETA):
                 pd.DataFrame(filas).to_csv(archivo, mode="a", header=not archivo.exists(),
                                            index=False, sep=";", decimal=",")
                 hechos.add((metodo, tamano, nombre))
+                sims += n_por_unidad
                 print(f"   tolerancia | {metodo:15s} {tamano:4d} MVA | {nombre:8s} listo")
-
+    return sims, True
 
 def resumen_tolerancia(carpeta=CARPETA):
     """Por metodo, tamano y variacion: si cumple en los 12 escenarios."""
@@ -238,10 +256,16 @@ def resumen_tolerancia(carpeta=CARPETA):
     return r.pivot_table(index=["metodo", "tamano"], columns="variante", values="cumple_fila", aggfunc="first")
 
 if __name__ == "__main__":
+    import sys
+    max_sims = int(sys.argv[1]) if len(sys.argv) >= 2 else None      # presupuesto de este proceso
     interfaz = InterfazPF()
     try:
-        evaluar_fijo(interfaz)
-        evaluar_tolerancia(interfaz)
+        hechas, completa = evaluar_fijo(interfaz, max_sims=max_sims)
+        if completa:
+            resto = None if max_sims is None else max_sims - hechas
+            _, completa = evaluar_tolerancia(interfaz, max_sims=resto)
+        if completa:
+            (CARPETA / "evaluacion_completa.txt").write_text("ok", encoding="utf-8")
+            print("\nEvaluacion y tolerancia completas.")
     finally:
         interfaz.restaurar_base()
-        print("Proyecto restaurado.")

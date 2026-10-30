@@ -1,0 +1,34 @@
+metodo;tamano;cumplen;total;fallan;cumple;robusto;recomendado;texto
+agente_s64;50;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;100;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;150;2;6;Dp +5%,Ta +1,wc +0.05,wc -0.05;False;False;False;. 2/6
+agente_s64;200;5;6;wc -0.05;True;False;True;S 5/6
+agente_s64;250;5;6;wc +0.05;True;False;True;S 5/6
+agente_s64;300;6;6;-;True;True;True;S 6/6
+agente_s64;350;6;6;-;True;True;True;S 6/6
+agente_s64;400;5;6;wc +0.05;True;False;True;S 5/6
+agente_s64;450;1;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc -0.05;False;False;False;. 1/6
+agente_s64;500;3;6;Dp +5%,Ta +1,wc +0.05;False;False;False;. 3/6
+agente_s64;550;1;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05;False;False;False;. 1/6
+agente_s64;600;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;650;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;700;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;750;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;800;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;850;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;900;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+agente_s64;950;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;50;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;100;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;150;1;6;Dp +5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 1/6
+optuna_directo;200;3;6;Dp -5%,Ta -1,wc +0.05;True;False;False;S 3/6
+optuna_directo;250;3;6;Dp -5%,Ta -1,wc +0.05;True;False;False;S 3/6
+optuna_directo;350;2;6;Dp -5%,Ta -1,wc +0.05,wc -0.05;True;False;False;S 2/6
+optuna_directo;400;3;6;Dp -5%,Ta -1,wc +0.05;True;False;False;S 3/6
+optuna_directo;450;4;6;Dp -5%,Ta -1;True;False;False;S 4/6
+optuna_directo;550;2;6;Dp -5%,Ta -1,wc +0.05,wc -0.05;True;False;False;S 2/6
+optuna_directo;650;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;700;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;750;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;850;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6
+optuna_directo;950;0;6;Dp +5%,Dp -5%,Ta +1,Ta -1,wc +0.05,wc -0.05;False;False;False;. 0/6

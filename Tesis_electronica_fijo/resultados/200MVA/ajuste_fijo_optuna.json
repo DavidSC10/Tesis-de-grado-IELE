@@ -1,0 +1,41 @@
+{
+  "tamano_mva": 200,
+  "parametros": {
+    "Ta": 16.9832280894631,
+    "Dp": 42.63292864005425,
+    "wc": 0.2839339036908305
+  },
+  "R_promedio": -1.4443592557132088,
+  "mejor_R_promedio": -1.4443592557132088,
+  "mejor_peor_costo_valido": 2.981522154540335,
+  "mejor_perdidas_150": 0,
+  "mejor_verificadas": true,
+  "mejor_zeta_min_normal": 0.08068013726804617,
+  "parametros_base": {
+    "Ta": 6.0,
+    "Dp": 30.0,
+    "wc": 0.5
+  },
+  "R_promedio_base": -16.931193252594277,
+  "base_R_promedio": -16.931193252594277,
+  "base_peor_costo_valido": 25.832471717718498,
+  "base_perdidas_150": 0,
+  "base_verificadas": true,
+  "base_zeta_min_normal": 0.03613375655164121,
+  "mejor_que_cumple": {
+    "numero": 191,
+    "parametros": {
+      "Ta": 16.9832280894631,
+      "Dp": 42.63292864005425,
+      "wc": 0.2839339036908305
+    },
+    "R_promedio": -1.4443592557132088,
+    "peor_costo_valido": 2.981522154540335,
+    "perdidas_150": 0,
+    "verificadas": true,
+    "zeta_min_normal": 0.08068013726804617
+  },
+  "n_intentos": 200,
+  "lambda_zeta": 10,
+  "version_recompensa": "v9: escalon de zeta en 8 % + pendiente lineal 2; accion tanh empinada k=2 sin margen; robustez = supervivencia"
+}
