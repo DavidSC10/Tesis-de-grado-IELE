@@ -1,0 +1,4 @@
+Pruebas/
+**/resultados/
+__pycache__/
+*.pyc
