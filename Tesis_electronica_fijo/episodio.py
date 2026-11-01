@@ -1,7 +1,7 @@
 """
 Nombre del Módulo: episodio.py
-Descripción: Archivo donde se va a ejecutar un episodio completo, tal y como lo haria un agente. Se utilizara en el barrido, 
-    el entorno de RL y la evaluacion.
+Descripción: Archivo donde se va a ejecutar un episodio completo, tal y como lo haria un agente. Se utiliza en la normalizacion,
+    en Optuna, en el entorno de RL y en la evaluacion.
 Autor: David Santiago Carmona Espejo
 Fecha: Octubre 2026
 """
@@ -9,7 +9,7 @@ import numpy as np
 import configuracion as cfg
 import senales as sn
 
-PASO_DETECCION = 0.005 # Avance entre lecturas de la tension durante la falla.
+PASO_DETECCION = 0.005 # Avance entre lecturas de la tension durante la falla [s]
 
 def detectar_despeje_en_linea(interfaz):
     "Funcion que simula hasta la falla y avanza en pasos de PASO_DETECCION durante la falla, hasta el despeje"
@@ -28,14 +28,14 @@ def detectar_despeje_en_linea(interfaz):
         pausas += 1
         v = interfaz.planta.GetAttribute(cfg.VAR_VMEAS)
         if not hubo_falla:
-            hubo_falla = v <cfg.UMBRAL_FALLA
+            hubo_falla = v < cfg.UMBRAL_FALLA
         elif v - v_anterior >= cfg.SALTO_MINIMO:
             return t, pausas
         v_anterior = v
     return None, pausas
 
 def iniciar_episodio(interfaz, linea, despeje, escalas):
-    "Funcion que prepara el escenario y simula hasta t_d con los parametros base. Devuelve estado normalizado y su contexto"
+    "Funcion que prepara el escenario y simula hasta t_d con los parametros base. Devuelve el estado normalizado y su contexto"
     interfaz.limpiar()
     interfaz.preparar_escenario(linea, despeje)
     interfaz.fijar_parametros({**cfg.PARAMETROS_BASE, **cfg.PARAMETROS_FIJOS})
@@ -53,7 +53,7 @@ def iniciar_episodio(interfaz, linea, despeje, escalas):
         contexto["error"] = "divergencia antes de t_d"
         return None, contexto
 
-    #Estado, pero con despeje detectado en linea.
+    #Estado con el despeje detectado en linea.
     t, datos = interfaz.leer_resultados(interfaz.senales_episodio())
     deteccion = sn.detectar_falla(t, datos["vmeas"])
     if not deteccion["valida"]:
@@ -61,13 +61,12 @@ def iniciar_episodio(interfaz, linea, despeje, escalas):
         return None, contexto
     deteccion["t_despeje"] = t_despeje
     estado_crudo, _ = sn.estado(t, datos, deteccion)
-
     contexto.update(t_d=t_d, deteccion=deteccion, estado_crudo=estado_crudo, pausas=pausas)
 
     estado = sn.normalizar_estado(estado_crudo, escalas) if escalas is not None else None
     return estado, contexto
 
-def terminar_episodio(interfaz, contexto, accion, referencias, guardar_senales = False, verificar = False):
+def terminar_episodio(interfaz, contexto, accion, referencias, guardar_senales=False, verificar=False):
     "Funcion que aplica la accion en t_d, simula hasta T_FIN y calcula la recompensa"
     resultado = {"linea": contexto["linea"], "despeje": contexto["despeje"], "t_d": contexto["t_d"], "accion": accion}
 
@@ -87,31 +86,19 @@ def terminar_episodio(interfaz, contexto, accion, referencias, guardar_senales =
             R, detalle = None, {}
         resultado.update(terminos=terminos, terminacion=resultado_terminacion)
         if guardar_senales:
-            resultado["senales"] = (t, datos) 
+            resultado["senales"] = (t, datos)
         if verificar and accion:
             t_v, extra = interfaz.leer_resultados(interfaz.senales_verificacion())
             efectivos = sn.parametros_efectivos(t_v, extra, contexto["t_d"])
             resultado["parametros_efectivos"] = efectivos
-            resultado["accion_verificada"] = all(
-                abs(efectivos[nombre] - valor) <= 0.02 * abs(valor) for nombre, valor in accion.items())
+            resultado["accion_verificada"] = all(abs(efectivos[nombre] - valor) <= 0.02*abs(valor) for nombre, valor in accion.items())
 
     resultado.update(R=R, detalle=detalle, divergio=divergio)
     interfaz.limpiar()
     return resultado
 
-def ejecutar_episodio(interfaz, linea, despeje, accion, norm, guardar_senales=False, verificar = False):
-    "Funcion que simula el episodio completo, iniciar + terminar, para el barrido y la evaluacion."
-    estado, contexto = iniciar_episodio(interfaz, linea, despeje, norm["escalas_estado"])
-    if estado is None:
-        return {"linea": linea, "despeje": despeje, "accion": accion, "R": None,
-                "error": contexto["error"]}
-    resultado = terminar_episodio(interfaz, contexto, accion, norm["referencias_M"],
-                                  guardar_senales, verificar)
-    resultado.update(estado=estado, estado_crudo=contexto["estado_crudo"], error="")
-    return resultado
-
 def ejecutar_episodio_fijo(interfaz, tamano, linea, despeje, accion, referencias, guardar_senales=False, verificar=False):
-    "Episodio del enfoque fijo: el tamano y los parametros se fijan ANTES de la falla, y se simula todo de una vez. El despeje se detecta sobre los resultados."
+    "Funcion que simula una falla del enfoque fijo: el tamano y los parametros se fijan antes de la falla y se simula de una vez"
     resultado = {"tamano": tamano, "linea": linea, "despeje": despeje, "accion": accion, "error": ""}
     interfaz.limpiar()
     interfaz.fijar_tamano(tamano)
@@ -127,6 +114,7 @@ def ejecutar_episodio_fijo(interfaz, tamano, linea, despeje, accion, referencias
     if divergio:
         R, detalle = sn.recompensa(None, None, referencias, divergio=True)
     else:
+        #El despeje se detecta sobre los resultados.
         t, datos = interfaz.leer_resultados(interfaz.senales_episodio())
         deteccion = sn.detectar_falla(t, datos["vmeas"])
         if not deteccion["valida"]:
@@ -138,8 +126,7 @@ def ejecutar_episodio_fijo(interfaz, tamano, linea, despeje, accion, referencias
         resultado_terminacion = sn.terminacion(t, datos, t_d)
         if referencias is not None:
             R, detalle = sn.recompensa(terminos, resultado_terminacion, referencias)
-            # Robustez (despeje mas lento que los normales): solo se exige sobrevivir.
-            # Si no termino, la recompensa es solo el desempeno, sin penalizaciones normativas.
+            #Con 150 ms solo se exige sobrevivir, asi que si no termino la recompensa es solo el desempeno.
             if despeje > cfg.RANGO_DESPEJE_FIJO[1] + 1e-9 and not detalle.get("terminado"):
                 R = -detalle["desempeno"]
                 detalle = {**detalle, "costo": detalle["desempeno"], "solo_robustez": True}
@@ -152,8 +139,7 @@ def ejecutar_episodio_fijo(interfaz, tamano, linea, despeje, accion, referencias
             t_v, extra = interfaz.leer_resultados(interfaz.senales_verificacion())
             efectivos = sn.parametros_efectivos(t_v, extra, t_d)
             resultado["parametros_efectivos"] = efectivos
-            resultado["accion_verificada"] = all(
-                abs(efectivos[nombre] - valor) <= 0.02 * abs(valor) for nombre, valor in accion.items())
+            resultado["accion_verificada"] = all(abs(efectivos[nombre] - valor) <= 0.02*abs(valor) for nombre, valor in accion.items())
 
     resultado.update(R=R, detalle=detalle, divergio=divergio)
     interfaz.limpiar()

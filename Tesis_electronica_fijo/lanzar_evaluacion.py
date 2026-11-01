@@ -1,7 +1,9 @@
 """
-lanzar_evaluacion.py
-Corre la evaluacion y la tolerancia por partes: cada proceso hace como maximo SIMS_POR_PROCESO simulaciones
-y se cierra (libera la memoria). Repite hasta que exista evaluacion_completa.txt.
+Nombre del Módulo: lanzar_evaluacion.py
+Descripción: Archivo que corre la evaluacion y la tolerancia por partes, donde cada proceso hace como maximo SIMS_POR_PROCESO
+    simulaciones y se cierra para liberar la memoria. Se repite hasta que exista evaluacion_completa.
+Autor: David Santiago Carmona Espejo
+Fecha: Octubre 2026
 """
 import sys
 import subprocess
@@ -12,14 +14,13 @@ SIMS_POR_PROCESO = 720
 EVALUAR = Path(__file__).resolve().parent / "evaluar_fijo.py"
 BANDERA = cfg.CARPETA_RESULTADOS / "evaluacion_fijo" / "evaluacion_completa.txt"
 
-for _ in range(30):                                              # limite de seguridad (harian falta ~6-7)
+for _ in range(30): # Limite de seguridad
     if BANDERA.exists():
         break
     proceso = subprocess.run([sys.executable, "-u", str(EVALUAR), str(SIMS_POR_PROCESO)], cwd=EVALUAR.parent)
     if proceso.returncode != 0:
-        sys.exit(f"\nERROR: la parte termino con codigo {proceso.returncode}. Se detiene "
-                 f"(lo hecho esta guardado; se puede relanzar y continuara).")
+        sys.exit(f"\nLa parte termino con el codigo {proceso.returncode}, lo hecho queda guardado y se puede relanzar")
 else:
-    sys.exit("\nERROR: la evaluacion no termino despues de 30 procesos. Revisar.")
+    sys.exit("\nLa evaluacion no termino despues de 30 procesos")
 
-print("\nEvaluacion terminada. Proyecto restaurado.")
+print("\nEvaluacion terminada")
