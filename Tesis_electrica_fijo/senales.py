@@ -217,7 +217,7 @@ def penalizacion_zeta(zeta):
     "Funcion que calcula la penalizacion del zeta: escalon bajo el 8 % + pendiente lineal + cuadratica del deficit"
     if zeta is None or zeta >= cfg.ZETA_MINIMA:
         return 0
-    deficit = (cfg.ZETA_MINIMA - zeta)/cfg.ZETA_MINIMA
+    deficit = min(1, (cfg.ZETA_MINIMA - zeta)/cfg.ZETA_MINIMA)
     return 1 + cfg.PENDIENTE_ZETA*deficit + deficit**2
 
 def costo_falla(resultado, referencias):

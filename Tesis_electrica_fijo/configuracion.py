@@ -60,6 +60,8 @@ LINEAS_PRUEBA = ["Line8", "Line1"] # Nunca vistas en el entrenamiento
 RANGO_DESPEJE = (0.08, 0.1) # Despejes normales por la proteccion principal [s]
 DESPEJE_ROBUSTEZ = 0.15 # Despeje de la prueba de robustez [s]
 DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] # De 80 a 100 ms, cada 2 ms
+DESPEJES_SELECCION = [0.08, 0.09, 0.1] # Para elegir el ajuste final de Optuna y del agente [s]
+ESCENARIOS_SELECCION = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO for despeje in DESPEJES_SELECCION]
 ORDEN_INDICADORES = ["rms_w", "rms_rocof", "rms_dw12", "rms_dv", "tiempo_q_saturada", "caida_v", "corriente_relativa"]
 LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para dejar el proyecto en su estado base
 
@@ -79,6 +81,18 @@ ORDEN_ACCION = ["Ta", "Dp", "wc", "Ki", "Kq"]
 ACCIONES_PLANTA = ["Kq"] # Las demas acciones van en la VSM
 VARIACION_MAX = 0.1 # Variacion maxima por paso, como fraccion del rango de cada parametro
 GANANCIA_ACCION = 2 # k de la conversion suave con tanh, el mismo de la electronica
+PASOS_EPISODIO = 10 # Decisiones del agente por episodio
+PROB_INICIO_BASE = 0.5 # Fraccion de episodios que empiezan en la linea base, los demas en un punto al azar
+RECORTE_ESTADO = 5 # Limite de los indicadores normalizados en el estado
+VERIFICAR_CADA = 50 # Cada cuantos episodios se verifica que los parametros se aplicaron
+
+#Entrenamiento del agente.
+SEMILLA_AGENTE = 30 # Sorteada al azar entre 1 y 100
+EPISODIOS = 600 # Maximo, se puede parar antes si el examen deja de mejorar
+EPISODIOS_POR_BLOQUE = 25 # Al final de cada bloque se guarda el agente y se hace el examen
+EPISODIOS_INICIALES = 20 # Episodios con acciones al azar antes de empezar a aprender
+HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]}}
+
 #Deteccion local de la falla.
 UMBRAL_FALLA = 0.9 # La falla empieza cuando la tension baja de este valor [pu]
 VENTANA_DESPEJE = 0.3 # Tiempo maximo para buscar el despeje despues del inicio [s]
@@ -107,7 +121,7 @@ LAMBDA_MODERADO = 1 # Peso de las bandas de operacion
 PENDIENTE_ZETA = 2 # Pendiente lineal de la penalizacion del zeta por debajo del 8 %
 BANDA_F = 0.2 # De 59,8 a 60,2 Hz, CREG 025 [Hz]
 BANDA_V = 0.1 # De 0,9 a 1,1 pu, CREG 025 [pu]
-C_DIV = None # Castigo por terminar antes de tiempo, se calcula con la prueba del orden de J
+C_DIV = 53 # Castigo por terminar antes de tiempo, se calcula con la prueba del orden de J
 
 #Terminacion anticipada del episodio.
 F_MIN_TERMINACION = 57.5 # CREG 025 y Proyecto CREG 701-098 [Hz]
