@@ -260,6 +260,21 @@ def parametros_efectivos(t, extra, t_d, ventana=(0.5, 4)):
     return {"Dp": ajuste(serie["Pfric"], serie["damp"]), "Ta": ajuste(serie["s_w"], np.gradient(serie["delta_w"], t_u)),
             "wc": ajuste(serie["damp"], np.gradient(serie["filt_w"], t_u))}
 
+def tiempos_escalon(t, x):
+    "Funcion que calcula los tiempos de respuesta inicial y de establecimiento ante un escalon, segun el Anexo 1 del Acuerdo CNO 2245"
+    t, x = quitar_repetidos(t, x)
+    x0, xf = float(np.interp(cfg.T_ESCALON - 0.01, t, x)), float(x[-1])
+    delta = xf - x0
+    banda = cfg.BANDA_ESCALON*abs(delta)
+    ts, xs = t[t >= cfg.T_ESCALON], x[t >= cfg.T_ESCALON]
+    fuera_ini = np.where(np.abs(xs - x0) > banda)[0] # Cuando sale de la banda alrededor del valor inicial
+    fuera_fin = np.where(np.abs(xs - xf) > banda)[0] # La ultima vez que esta fuera de la banda del valor final
+    final = xs[ts >= cfg.T_FIN_ESCALON - 5]
+    return {"x0": x0, "xf": xf, "delta": delta, "tr": float(ts[fuera_ini[0]] - cfg.T_ESCALON) if len(fuera_ini) else None,
+            "te": float(ts[fuera_fin[-1] + 1] - cfg.T_ESCALON) if len(fuera_fin) else 0,
+            "sobreimpulso": max(0, float(np.max(np.sign(delta)*(xs - xf))))/abs(delta),
+            "oscilacion_final": float(final.max() - final.min())/abs(delta)}
+
 #Prueba con una simulacion real de la linea base, Line13 con 100 ms.
 if __name__ == "__main__":
     from interfaz_pf import InterfazPF

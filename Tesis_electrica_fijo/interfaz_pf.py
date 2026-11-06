@@ -78,6 +78,13 @@ class InterfazPF:
         return {nombre: evento.GetAttribute("time") for nombre, evento in self.eventos.items()
                 if nombre.startswith((cfg.PREFIJO_FALLA, cfg.PREFIJO_APERTURA)) and evento.outserv == 0}
 
+    def sin_fallas(self):
+        "Funcion que deja fuera de servicio todos los cortocircuitos y aperturas, para los ensayos sin falla"
+        self.app.ResetCalculation()
+        for nombre, evento in self.eventos.items():
+            if nombre.startswith((cfg.PREFIJO_FALLA, cfg.PREFIJO_APERTURA)):
+                evento.outserv = 1
+
     def limpiar(self):
         "Funcion que borra los eventos RL_ que quedaron de la simulacion anterior. Devuelve cuantos quedan"
         self.app.ResetCalculation()

@@ -29,9 +29,11 @@ def parametros_a_estado(parametros):
     "Funcion que lleva cada parametro a [-1, 1], donde -1 es el minimo de su rango y 1 el maximo"
     return [2*(parametros[p] - cfg.RANGOS_ACCION[p][0])/(cfg.RANGOS_ACCION[p][1] - cfg.RANGOS_ACCION[p][0]) - 1 for p in cfg.ORDEN_ACCION]
 
-def punto_al_azar(azar):
-    "Funcion que devuelve unos parametros al azar dentro de sus rangos"
-    return {p: float(azar.uniform(*cfg.RANGOS_ACCION[p])) for p in cfg.ORDEN_ACCION}
+def punto_cercano(azar):
+    "Funcion que devuelve unos parametros al azar alrededor de la linea base, dentro de sus rangos"
+    base = {**cfg.BASE_VSM, **cfg.BASE_PLANTA}
+    return {p: float(np.clip(base[p] + azar.uniform(-1, 1)*cfg.VECINDAD_INICIO*(cfg.RANGOS_ACCION[p][1] - cfg.RANGOS_ACCION[p][0]),
+                             *cfg.RANGOS_ACCION[p])) for p in cfg.ORDEN_ACCION}
 
 def indicadores_normalizados(resultados, referencias):
     "Funcion que promedia cada indicador sobre las fallas completas y lo divide por su M, 1 es igual a la linea base"
@@ -74,7 +76,7 @@ class EntornoElectrica(gym.Env):
         self.escenarios = options.get("escenarios") or [(linea, round(float(self.azar.uniform(*cfg.RANGO_DESPEJE)), 4))
                                                         for linea in cfg.LINEAS_ENTRENAMIENTO]
         inicio_base = self.azar.random() < cfg.PROB_INICIO_BASE
-        inicio = options.get("inicio") or ({**cfg.BASE_VSM, **cfg.BASE_PLANTA} if inicio_base else punto_al_azar(self.azar))
+        inicio = options.get("inicio") or ({**cfg.BASE_VSM, **cfg.BASE_PLANTA} if inicio_base else punto_cercano(self.azar))
         self.n_episodios += 1
         self.paso = 0
         self.parametros = {p: float(inicio[p]) for p in cfg.ORDEN_ACCION}
@@ -86,19 +88,21 @@ class EntornoElectrica(gym.Env):
         "Funcion que cambia los parametros, simula las fallas y da como recompensa cuanto bajo la J"
         self.paso += 1
         self.parametros = aplicar_variacion(self.parametros, accion)
-        verificar = self.paso == 1 and self.n_episodios % self.verificar_cada == 0
+        verificar = self.paso == 1 and (self.n_episodios - 1) % self.verificar_cada == 0 # Siempre en el primer episodio de cada proceso
         resultados, J = self._evaluar(self.parametros, verificar)
         if verificar and resultados[0].get("verificada") is False:
             raise RuntimeError(f"Los parametros no se aplicaron: pedidos {self.parametros}, efectivos {resultados[0]['parametros_efectivos']}")
 
-        recompensa = self.J - J
+        mejora = self.J - J
+        recompensa = float(np.clip(mejora, -cfg.RECORTE_RECOMPENSA, cfg.RECORTE_RECOMPENSA))
         self.resultados, self.J = resultados, J
         if J < self.mejor["J"]:
             self.mejor = {"J": J, "parametros": dict(self.parametros), "paso": self.paso}
         terminado = self.paso >= cfg.PASOS_EPISODIO # El horizonte es fijo y el avance esta en el estado
         terminadas = sum(bool(r["error"] or r["divergio"] or r["metricas"]["terminado"]) for r in resultados)
         info = {"episodio": self.n_episodios, "escenarios": self.escenarios, "paso": self.paso, "parametros": dict(self.parametros),
-                "J": J, "fallas_terminadas": terminadas, "mejor": dict(self.mejor), "verificada": resultados[0].get("verificada") if verificar else None}
+                "J": J, "mejora": mejora, "fallas_terminadas": terminadas, "mejor": dict(self.mejor),
+                "verificada": resultados[0].get("verificada") if verificar else None}
         return self._estado(), float(recompensa), terminado, False, info
 
 #Prueba de un episodio corto con fallas fijas. Usa PowerFactory.

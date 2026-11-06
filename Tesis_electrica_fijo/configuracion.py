@@ -62,6 +62,18 @@ DESPEJE_ROBUSTEZ = 0.15 # Despeje de la prueba de robustez [s]
 DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] # De 80 a 100 ms, cada 2 ms
 DESPEJES_SELECCION = [0.08, 0.09, 0.1] # Para elegir el ajuste final de Optuna y del agente [s]
 ESCENARIOS_SELECCION = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO for despeje in DESPEJES_SELECCION]
+
+#Evaluacion final.
+DESPEJES_PRUEBA_NIVEL_1 = [0.085, 0.095] # Despejes que ningun metodo uso para elegir [s]
+DESPEJES_PRUEBA_NIVEL_3 = [0.08, 0.09, 0.1] # Para las lineas no vistas [s]
+ESCENARIOS_PRUEBA = ([(linea, despeje, 1) for linea in LINEAS_ENTRENAMIENTO for despeje in DESPEJES_PRUEBA_NIVEL_1]
+                     + [(linea, DESPEJE_ROBUSTEZ, 2) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA]
+                     + [(linea, despeje, 3) for linea in LINEAS_PRUEBA for despeje in DESPEJES_PRUEBA_NIVEL_3])
+TOLERANCIA = 0.05 # Variacion de cada parametro en la prueba de tolerancia, como fraccion de su rango
+DESPEJES_TOLERANCIA = [0.09, DESPEJE_ROBUSTEZ] # Con las 6 lineas [s]
+ESCALONES_CREG = [0.01, -0.01] # Escalones de dVref para la verificacion de la CREG 060 [pu]
+T_ESCALON, T_FIN_ESCALON = 1, 30 # [s]
+BANDA_ESCALON = 0.03 # Banda del Anexo 1 del Acuerdo CNO 2245
 ORDEN_INDICADORES = ["rms_w", "rms_rocof", "rms_dw12", "rms_dv", "tiempo_q_saturada", "caida_v", "corriente_relativa"]
 LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para dejar el proyecto en su estado base
 
@@ -83,12 +95,14 @@ VARIACION_MAX = 0.1 # Variacion maxima por paso, como fraccion del rango de cada
 GANANCIA_ACCION = 2 # k de la conversion suave con tanh, el mismo de la electronica
 PASOS_EPISODIO = 10 # Decisiones del agente por episodio
 PROB_INICIO_BASE = 0.5 # Fraccion de episodios que empiezan en la linea base, los demas en un punto al azar
+VECINDAD_INICIO = 0.2 # Los inicios al azar se sortean alrededor de la linea base, hasta esta fraccion del rango
+RECORTE_RECOMPENSA = 1 # Para que las perdidas de sincronismo no tapen las mejoras pequenas.
 RECORTE_ESTADO = 5 # Limite de los indicadores normalizados en el estado
 VERIFICAR_CADA = 50 # Cada cuantos episodios se verifica que los parametros se aplicaron
 
 #Entrenamiento del agente.
 SEMILLA_AGENTE = 30 # Sorteada al azar entre 1 y 100
-EPISODIOS = 600 # Maximo, se puede parar antes si el examen deja de mejorar
+EPISODIOS = 300 # Maximo, se puede parar antes si el examen deja de mejorar
 EPISODIOS_POR_BLOQUE = 25 # Al final de cada bloque se guarda el agente y se hace el examen
 EPISODIOS_INICIALES = 20 # Episodios con acciones al azar antes de empezar a aprender
 HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]}}

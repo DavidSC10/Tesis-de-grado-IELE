@@ -54,8 +54,8 @@ class Registro(BaseCallback):
         for info, recompensa in zip(self.locals["infos"], self.locals["rewards"]):
             self.filas.append({"episodio": info["episodio"], "paso": info["paso"],
                                **{f"despeje_{linea}": d for linea, d in info["escenarios"]}, **info["parametros"],
-                               "J": info["J"], "recompensa": float(recompensa), "fallas_terminadas": info["fallas_terminadas"],
-                               "verificada": info["verificada"]})
+                               "J": info["J"], "recompensa": float(recompensa), "mejora": info["mejora"],
+                               "fallas_terminadas": info["fallas_terminadas"], "verificada": info["verificada"]})
         return True
 
     def guardar(self):
@@ -68,9 +68,9 @@ def configuracion_entrenamiento(por_bloque, iniciales):
     "Funcion que devuelve la configuracion que define el entrenamiento, para no mezclar entrenamientos distintos"
     config = {"episodios_por_bloque": por_bloque, "episodios_iniciales": iniciales, "pasos_episodio": cfg.PASOS_EPISODIO,
               "hiperparametros": cfg.HIPERPARAMETROS_SAC, "variacion_max": cfg.VARIACION_MAX, "ganancia_accion": cfg.GANANCIA_ACCION,
-              "prob_inicio_base": cfg.PROB_INICIO_BASE, "rangos_accion": cfg.RANGOS_ACCION, "linea_base": {**cfg.BASE_VSM, **cfg.BASE_PLANTA},
-              "lineas": cfg.LINEAS_ENTRENAMIENTO, "rango_despeje": cfg.RANGO_DESPEJE, "pesos": cfg.PESOS,
-              "lambda_fuerte": cfg.LAMBDA_FUERTE, "c_div": cfg.C_DIV}
+              "prob_inicio_base": cfg.PROB_INICIO_BASE, "vecindad_inicio": cfg.VECINDAD_INICIO, "recorte_recompensa": cfg.RECORTE_RECOMPENSA, 
+              "rangos_accion": cfg.RANGOS_ACCION, "linea_base": {**cfg.BASE_VSM, **cfg.BASE_PLANTA}, "lineas": cfg.LINEAS_ENTRENAMIENTO, 
+              "rango_despeje": cfg.RANGO_DESPEJE, "pesos": cfg.PESOS, "lambda_fuerte": cfg.LAMBDA_FUERTE, "c_div": cfg.C_DIV}
     return json.loads(json.dumps(config))
 
 def entrenar_semilla(interfaz, semilla, episodios=cfg.EPISODIOS, por_bloque=cfg.EPISODIOS_POR_BLOQUE,
