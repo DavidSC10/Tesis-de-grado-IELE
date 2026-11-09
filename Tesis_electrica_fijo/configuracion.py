@@ -55,9 +55,11 @@ T_FALLA = 1 # Instante de la falla [s]
 T_PREFALLA = 0.99 # Instante antes de la falla, para los valores de referencia [s]
 RETARDO_METRICAS = 0.1 # Las metricas se miden desde 100 ms despues del despeje [s]
 T_FIN = 20 # Tiempo final de la simulacion [s]
+PASO_FINO = 0.001 # Si una simulacion no converge con el paso normal, se repite con este paso de integracion [s]
 LINEAS_ENTRENAMIENTO = ["Line13", "Line11", "Line3", "Line5"]
 LINEAS_PRUEBA = ["Line8", "Line1"] # Nunca vistas en el entrenamiento
 RANGO_DESPEJE = (0.08, 0.1) # Despejes normales por la proteccion principal [s]
+PASO_FINO = 0.001 # Paso de integracion fino para cuando no converge el normal [s]S
 DESPEJE_ROBUSTEZ = 0.15 # Despeje de la prueba de robustez [s]
 DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] # De 80 a 100 ms, cada 2 ms
 DESPEJES_SELECCION = [0.08, 0.09, 0.1] # Para elegir el ajuste final de Optuna y del agente [s]
@@ -102,7 +104,7 @@ VERIFICAR_CADA = 50 # Cada cuantos episodios se verifica que los parametros se a
 
 #Entrenamiento del agente.
 SEMILLA_AGENTE = 30 # Sorteada al azar entre 1 y 100
-EPISODIOS = 300 # Maximo, se puede parar antes si el examen deja de mejorar
+EPISODIOS = 300 # Se detuvo en el bloque 12 con la regla de parada, 6 bloques sin mejorar la nota del bloque 6
 EPISODIOS_POR_BLOQUE = 25 # Al final de cada bloque se guarda el agente y se hace el examen
 EPISODIOS_INICIALES = 20 # Episodios con acciones al azar antes de empezar a aprender
 HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]}}

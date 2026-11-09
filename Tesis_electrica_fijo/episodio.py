@@ -21,12 +21,23 @@ def simular_falla(interfaz, linea, despeje, parametros=None, guardar_senales=Fal
     for obj, var in senales.values():
         interfaz.registrar_variable(obj, var)
 
-    if not interfaz.iniciar():
-        resultado["error"] = "condiciones iniciales"
-        return resultado
-    if not interfaz.simular_hasta(cfg.T_FIN):
-        resultado["divergio"] = True
-        return resultado
+    #Si no converge con el paso normal se repite con el paso fino, y al final se deja el paso como estaba.
+    paso_original = interfaz.cominc.GetAttribute("dtgrd")
+    try:
+        for paso in (paso_original, cfg.PASO_FINO):
+            interfaz.app.ResetCalculation()
+            interfaz.cominc.SetAttribute("dtgrd", paso)
+            if not interfaz.iniciar():
+                resultado["error"] = "condiciones iniciales"
+                return resultado
+            if interfaz.simular_hasta(cfg.T_FIN):
+                resultado["paso"] = paso
+                break
+        else:
+            resultado["divergio"] = True
+            return resultado
+    finally:
+        interfaz.cominc.SetAttribute("dtgrd", paso_original)
 
     t, datos = interfaz.leer_resultados(senales)
     deteccion = sn.detectar_falla(t, datos["vmeas"])

@@ -45,7 +45,7 @@ def ajustes_por_metodo():
 
 def fila_falla(r, referencias, **extra):
     "Funcion que resume una falla en una fila con sus metricas, su costo y si cumple"
-    fila = {**extra, "linea": r["linea"], "despeje": r["despeje"], "costo": sn.costo_falla(r, referencias)[0]}
+    fila = {**extra, "linea": r["linea"], "despeje": r["despeje"], "paso": r.get("paso"), "costo": sn.costo_falla(r, referencias)[0]}
     if r["error"] or r["divergio"]:
         return {**fila, "terminado": True, "causa": r["error"] or "divergencia", "cumple": False}
     m = r["metricas"]
@@ -87,7 +87,10 @@ def creg(interfaz, ajuste, referencias=None):
         interfaz.crear_evento_parametro(interfaz.planta, "dVref", paso, cfg.T_ESCALON)
         for obj, var in senales.values():
             interfaz.registrar_variable(obj, var)
-        if not interfaz.iniciar() or not interfaz.simular_hasta(cfg.T_FIN_ESCALON):
+        if not interfaz.iniciar():
+            filas.append({"escalon": paso, "error": "condiciones iniciales"})
+            continue
+        if not interfaz.simular_hasta(cfg.T_FIN_ESCALON):
             filas.append({"escalon": paso, "error": "simulacion"})
             continue
         t, datos = interfaz.leer_resultados(senales)
@@ -122,8 +125,8 @@ def resumen():
         print(f"   En la tolerancia resiste {total - len(no_resiste)} de {total} variaciones" + (f", no resiste {', '.join(no_resiste)}" if no_resiste else ""))
 
         for _, f in c.iterrows():
-            if f["error"]:
-                print(f"   El escalon de {f['escalon']} no se pudo simular")
+            if pd.notna(f["error"]) and f["error"]: # Un error vacio se lee como nan
+                print(f"   El escalon de {f['escalon']} no se pudo simular, fallo en {f['error']}")
                 continue
             print(f"   Con el escalon de {f['escalon']} la reactiva responde en {f['q_tr']:.2f} s y se establece en {f['q_te']:.2f} s, "
                   f"y la tension se establece en {f['v_te']:.2f} s")
