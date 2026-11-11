@@ -214,7 +214,7 @@ def metricas_fisicas(t, datos, deteccion):
     return r
 
 def penalizacion_zeta(zeta):
-    "Funcion que calcula la penalizacion del zeta: escalon bajo el 8 % + pendiente lineal + cuadratica del deficit"
+    "Funcion que calcula la penalizacion del zeta: escalon bajo el minimo + pendiente lineal + cuadratica del deficit"
     if zeta is None or zeta >= cfg.ZETA_MINIMA:
         return 0
     deficit = min(1, (cfg.ZETA_MINIMA - zeta)/cfg.ZETA_MINIMA)

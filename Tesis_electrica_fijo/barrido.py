@@ -85,7 +85,7 @@ def imprimir_resumen(datos, completos):
     "Funcion que muestra el resultado de la busqueda"
     def frase(d):
         zeta = "sin zeta" if d["zeta_min"] is None else f"zeta minimo de {100*d['zeta_min']:.2f} %"
-        return (f"J de {d['J']:.3f}, {zeta}, {d['fallas_zeta_bajo']} fallas con zeta bajo el 8 % y "
+        return (f"J de {d['J']:.3f}, {zeta}, {d['fallas_zeta_bajo']} fallas con zeta bajo el {100*cfg.ZETA_MINIMA:.0f} % y "
                 f"{d['terminadas']} que terminan antes")
     print(f"\nLa linea base tiene {frase(datos['linea_base'])}")
     print(f"El mejor ajuste fue el intento {datos['mejor']['numero']}, con {datos['mejor']['parametros']}")

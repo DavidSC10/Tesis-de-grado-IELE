@@ -109,7 +109,7 @@ VERIFICAR_CADA = 50 # Cada cuantos episodios se verifica que los parametros se a
 
 #Entrenamiento del agente.
 SEMILLA_AGENTE = 30 # Sorteada al azar entre 1 y 100
-EPISODIOS = 300 # Se detuvo en el bloque 12 con la regla de parada, 6 bloques sin mejorar la nota del bloque 6
+EPISODIOS = 500 # Se detuvo en el bloque 12 con la regla de parada, 6 bloques sin mejorar la nota del bloque 6
 EPISODIOS_POR_BLOQUE = 25 # Al final de cada bloque se guarda el agente y se hace el examen
 EPISODIOS_INICIALES = 20 # Episodios con acciones al azar antes de empezar a aprender
 HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]}}
@@ -121,7 +121,7 @@ SALTO_MINIMO = 0.02 # Salto minimo de tension para dar la falla por despejada [p
 TOLERANCIA_DETECCION = 0.011 # Error aceptado frente a los tiempos reales [s]
 
 #Amortiguamiento del modo entre areas.
-ZETA_MINIMA = 0.08 # Criterio de diseno
+ZETA_MINIMA = 0.05 # Criterio de diseno
 BANDA_MODO = (0.2, 0.8) # Frecuencias donde se busca el modo entre areas [Hz]
 BANDA_MODO_LENTO = (0.05, 0.2) # Modo lento de frecuencia, solo se reporta [Hz]
 FRACCION_ENERGIA = 0.1 # Energia minima de un modo frente al mayor de su banda para tenerlo en cuenta
@@ -139,7 +139,7 @@ LIMITE_Q = 0.33 # Limite de Qcmd del control de planta [pu]
 PESOS = {"rms_w": 0.15, "rms_rocof": 0.15, "rms_dw12": 0.35, "rms_dv": 0.2, "tiempo_q_saturada": 0.15}
 LAMBDA_FUERTE = 10 # Peso de los criterios que deben cumplirse
 LAMBDA_MODERADO = 1 # Peso de las bandas de operacion
-PENDIENTE_ZETA = 2 # Pendiente lineal de la penalizacion del zeta por debajo del 8 %
+PENDIENTE_ZETA = 2 # Pendiente lineal de la penalizacion del zeta por debajo del minimo
 BANDA_F = 0.2 # De 59,8 a 60,2 Hz, CREG 025 [Hz]
 BANDA_V = 0.1 # De 0,9 a 1,1 pu, CREG 025 [pu]
 C_DIV = 53 # Castigo por terminar antes de tiempo, se calcula con la prueba del orden de J

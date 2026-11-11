@@ -37,7 +37,7 @@ def examen(modelo, interfaz, mostrar=True, escenarios=cfg.ESCENARIOS_SELECCION):
         zeta = "sin zeta" if mejor["zeta_min"] is None else f"{100*mejor['zeta_min']:.2f} %"
         p = ", ".join(f"{n} {mejor[n]:.3f}" for n in cfg.ORDEN_ACCION)
         print(f"   Nota del examen: J de {mejor['J']:.3f} en el paso {int(mejor['paso'])}, con {p}, zeta minimo de {zeta}, "
-              f"{int(mejor['fallas_zeta_bajo'])} fallas con zeta bajo el 8 % y {int(mejor['terminadas'])} que terminan antes")
+              f"{int(mejor['fallas_zeta_bajo'])} fallas con zeta bajo el {100*cfg.ZETA_MINIMA:.0f} % y {int(mejor['terminadas'])} que terminan antes")
         if escenarios == cfg.ESCENARIOS_SELECCION and ARCHIVO_AJUSTE.exists(): # La referencia de Optuna solo vale con las fallas de seleccion
             with open(ARCHIVO_AJUSTE, encoding="utf-8") as f:
                 print(f"   Como referencia, el mejor de Optuna tiene J de {json.load(f)['mejor']['J']:.3f}")
