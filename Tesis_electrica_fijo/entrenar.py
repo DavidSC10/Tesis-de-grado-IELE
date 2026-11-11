@@ -21,10 +21,10 @@ def carpeta_semilla(semilla):
     "Funcion que devuelve la carpeta de una semilla del agente"
     return cfg.CARPETA_RESULTADOS / "agente" / f"semilla_{semilla}"
 
-def examen(modelo, interfaz, mostrar=True):
-    "Funcion que hace un episodio desde la linea base sin explorar, evaluando cada paso con las 12 fallas de seleccion"
+def examen(modelo, interfaz, mostrar=True, escenarios=cfg.ESCENARIOS_SELECCION):
+    "Funcion que hace un episodio desde la linea base sin explorar, evaluando cada paso con las fallas dadas, por defecto las de seleccion"
     entorno = EntornoElectrica(interfaz, verificar_cada=10**9)
-    estado, info = entorno.reset(options={"escenarios": cfg.ESCENARIOS_SELECCION, "inicio": {**cfg.BASE_VSM, **cfg.BASE_PLANTA}})
+    estado, info = entorno.reset(options={"escenarios": escenarios, "inicio": {**cfg.BASE_VSM, **cfg.BASE_PLANTA}})
     filas = [{"paso": 0, **info["parametros"], **resumen_ajuste(entorno.resultados, entorno.referencias)}]
     for _ in range(cfg.PASOS_EPISODIO):
         accion, _ = modelo.predict(estado, deterministic=True)
@@ -38,7 +38,7 @@ def examen(modelo, interfaz, mostrar=True):
         p = ", ".join(f"{n} {mejor[n]:.3f}" for n in cfg.ORDEN_ACCION)
         print(f"   Nota del examen: J de {mejor['J']:.3f} en el paso {int(mejor['paso'])}, con {p}, zeta minimo de {zeta}, "
               f"{int(mejor['fallas_zeta_bajo'])} fallas con zeta bajo el 8 % y {int(mejor['terminadas'])} que terminan antes")
-        if ARCHIVO_AJUSTE.exists():
+        if escenarios == cfg.ESCENARIOS_SELECCION and ARCHIVO_AJUSTE.exists(): # La referencia de Optuna solo vale con las fallas de seleccion
             with open(ARCHIVO_AJUSTE, encoding="utf-8") as f:
                 print(f"   Como referencia, el mejor de Optuna tiene J de {json.load(f)['mejor']['J']:.3f}")
     return float(mejor["J"]), mejor, tabla

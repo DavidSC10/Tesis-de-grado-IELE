@@ -78,6 +78,11 @@ T_ESCALON, T_FIN_ESCALON = 1, 30 # [s]
 BANDA_ESCALON = 0.03 # Banda del Anexo 1 del Acuerdo CNO 2245
 ORDEN_INDICADORES = ["rms_w", "rms_rocof", "rms_dw12", "rms_dv", "tiempo_q_saturada", "caida_v", "corriente_relativa"]
 LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para dejar el proyecto en su estado base
+#Prueba de la politica, el agente re-ajusta cuando la lista de contingencias crece a las 6 lineas.
+ESCENARIOS_POLITICA = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_SELECCION]
+ESCENARIOS_VALIDACION_POLITICA = ([(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_PRUEBA_NIVEL_1]
+                                  + [(linea, DESPEJE_ROBUSTEZ) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA])
+INTENTOS_POLITICA = 300 # Presupuesto de Optuna desde cero, fijado antes de ver resultados
 
 #Linea base, ajuste a mano.
 BASE_VSM = {"Ta": 6, "Dp": 10, "wc": 0.5, "Ki": 3}
