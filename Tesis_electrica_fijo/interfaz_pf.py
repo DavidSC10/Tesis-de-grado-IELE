@@ -28,6 +28,7 @@ class InterfazPF:
         self.comsim = self.app.GetFromStudyCase("ComSim")
         self.carpeta_eventos = self.caso.GetContents("*.IntEvt", 1)[0]
         self.resultados = self._buscar(self.caso.GetContents("*.ElmRes", 1), cfg.NOMBRE_RESULTADOS)
+        self.registradas = set() # Variables ya registradas en este proceso, para no volver a registrarlas
 
         #Objetos de la red.
         dsl = self.app.GetCalcRelevantObjects("*.ElmDsl")
@@ -49,10 +50,12 @@ class InterfazPF:
         return self.planta if nombre in {**cfg.BASE_PLANTA, **cfg.FIJOS_PLANTA} else self.vsm
 
     def fijar_parametros(self, valores):
-        "Funcion que cambia directamente los parametros, cada uno en su objeto"
+        "Funcion que cambia los parametros que tengan un valor distinto, cada uno en su objeto"
         self.app.ResetCalculation()
         for nombre, valor in valores.items():
-            self._objeto_de(nombre).SetAttribute(nombre, float(valor))
+            objeto = self._objeto_de(nombre)
+            if objeto.GetAttribute(nombre) != float(valor): # Solo se escribe lo que cambia, cada escritura en el proyecto es lenta
+                objeto.SetAttribute(nombre, float(valor))
 
     def leer_parametros(self, nombres):
         "Funcion que devuelve un diccionario con el valor actual de los parametros pedidos"
@@ -69,9 +72,12 @@ class InterfazPF:
 
         for nombre, evento in self.eventos.items():
             if nombre.startswith((cfg.PREFIJO_FALLA, cfg.PREFIJO_APERTURA)):
-                evento.outserv = 0 if nombre in (nombre_sc, nombre_sw) else 1
-        self.eventos[nombre_sc].SetAttribute("time", cfg.T_FALLA)
-        self.eventos[nombre_sw].SetAttribute("time", round(cfg.T_FALLA + despeje, 6))
+                servicio = 0 if nombre in (nombre_sc, nombre_sw) else 1
+                if evento.outserv != servicio: # Solo se escribe lo que cambia, cada escritura en el proyecto es lenta
+                    evento.outserv = servicio
+        for nombre, t in ((nombre_sc, cfg.T_FALLA), (nombre_sw, round(cfg.T_FALLA + despeje, 6))):
+            if self.eventos[nombre].GetAttribute("time") != t:
+                self.eventos[nombre].SetAttribute("time", t)
 
     def escenario_activo(self):
         "Funcion que devuelve los eventos en servicio y el instante en que se activan"
@@ -153,8 +159,11 @@ class InterfazPF:
         self.comsim.SetAttribute("tstop", cfg.T_FIN)
 
     def registrar_variable(self, obj, var):
-        "Funcion que agrega una variable al archivo de resultados (si ya esta, no hace nada)"
-        return self.resultados.AddVariable(obj, var)
+        "Funcion que agrega una variable al archivo de resultados, solo la primera vez que se pide en este proceso"
+        clave = (obj.GetFullName(), var)
+        if clave not in self.registradas: # Registrarla otra vez no cambia nada y cada llamada tarda casi un segundo
+            self.resultados.AddVariable(obj, var)
+            self.registradas.add(clave)
 
     @staticmethod # No depende de self
     def _buscar(objetos, nombre):
