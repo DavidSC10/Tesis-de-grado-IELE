@@ -9,17 +9,12 @@ Fecha: Noviembre 2026
 import json
 import pandas as pd
 import configuracion as cfg
-from barrido import ARCHIVO_AJUSTE, CARPETA_OPTUNA
-import json
-import pandas as pd
-import configuracion as cfg
 import senales as sn
-from barrido import ARCHIVO_AJUSTE, CARPETA_OPTUNA, cargar_referencias
+from barrido import ARCHIVO_AJUSTE, cargar_referencias
 from episodio import simular_falla, PARAMETROS_BASE
 
 CARPETA_EVALUACION = cfg.CARPETA_RESULTADOS / "evaluacion"
-INTENTOS_PRESUPUESTO_B = 620 # Intentos de Optuna con el mismo presupuesto del agente hasta su bloque elegido
-METODOS = ["agente", "optuna", "optuna_620", "linea_base"]
+METODOS = ["agente", "optuna", "linea_base"]
 NOMBRES_PRUEBAS = {"prueba": "prueba de las 20 fallas", "tolerancia": "prueba de tolerancia", "creg": "verificacion de la CREG 060"}
 
 def ajustes_por_metodo():
@@ -27,12 +22,6 @@ def ajustes_por_metodo():
     ajustes = {"linea_base": {**cfg.BASE_VSM, **cfg.BASE_PLANTA}}
     with open(ARCHIVO_AJUSTE, encoding="utf-8") as f:
         ajustes["optuna"] = json.load(f)["mejor"]["parametros"]
-
-    #Mejor de Optuna entre sus primeros 620 intentos.
-    intentos = pd.read_csv(CARPETA_OPTUNA / "intentos.csv", sep=";", decimal=",")
-    intentos = intentos[(intentos["state"] == "COMPLETE") & (intentos["number"] < INTENTOS_PRESUPUESTO_B)]
-    mejor = intentos.loc[intentos["value"].idxmin()]
-    ajustes["optuna_620"] = {p: mejor[f"params_{p}"] for p in cfg.ORDEN_ACCION}
 
     #Ajuste del agente en su bloque elegido.
     carpeta = cfg.CARPETA_RESULTADOS / "agente" / f"semilla_{cfg.SEMILLA_AGENTE}"

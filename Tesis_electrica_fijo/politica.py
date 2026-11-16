@@ -1,8 +1,8 @@
 """
 Nombre del Módulo: politica.py
-Descripción: Archivo de la prueba de la politica, donde la lista de contingencias crece a las 6 lineas y se compara el agente
-    ya entrenado, que re-ajusta en 10 pasos sin volver a entrenar, contra Optuna buscando desde cero. Se corre por modos:
-    agente, lanzar (Optuna por trozos), validar y resumen.
+Descripción: Archivo de la prueba del agente, donde el agente ya entrenado actua sin aprender en el escenario con las 6 lineas y
+    se compara con Optuna buscando desde cero. Ademas se evaluan los 5 ajustes en el escenario, en la robustez con 150 ms, en la
+    tolerancia y en la CREG 060. Se corre por modos: agente, lanzar, probar y resumen.
 Autor: David Santiago Carmona Espejo
 Fecha: Noviembre 2026
 """
@@ -23,24 +23,18 @@ from entrenar import examen, carpeta_semilla
 
 CARPETA_POLITICA = cfg.CARPETA_RESULTADOS / "politica"
 CARPETA_OPTUNA_POLITICA = CARPETA_POLITICA / "optuna"
-ARCHIVO_REFERENCIA = CARPETA_POLITICA / "referencia.csv" # El ajuste elegido sin re-ajustar, en las 18 fallas nuevas
-ARCHIVO_REAJUSTE = CARPETA_POLITICA / "agente.json" # El ajuste que encontro el agente al re-ajustar
+ARCHIVO_REAJUSTE = CARPETA_POLITICA / "agente.json" # El ajuste que encontro el agente actuando en el escenario de prueba
 ARCHIVO_OPTUNA = CARPETA_OPTUNA_POLITICA / "ajuste_optuna.json"
 INTENTOS_POR_TROZO = 40
+UMBRAL_MEJORA = 0.01 # Mejora minima de J frente al ajuste sin actuar para hablar de adaptacion
+METODOS = ["agente_4_lineas", "agente_actuando", "optuna_4_lineas", "optuna_6_lineas", "linea_base"]
 
-def agente(interfaz, referencias):
-    "Funcion que evalua el ajuste elegido sin re-ajustar y despues lo re-ajusta con el agente, en las 18 fallas nuevas"
+def agente(interfaz):
+    "Funcion que pone a actuar al agente elegido, sin aprender, en las 18 fallas del escenario de prueba"
     CARPETA_POLITICA.mkdir(parents=True, exist_ok=True)
-    if not ARCHIVO_REFERENCIA.exists():
-        elegido = ajustes_por_metodo()["agente"]
-        filas = [fila_falla(simular_falla(interfaz, linea, despeje, elegido), referencias) for linea, despeje in cfg.ESCENARIOS_POLITICA]
-        pd.DataFrame(filas).to_csv(ARCHIVO_REFERENCIA, index=False, sep=";", decimal=",")
-        print("Termino la referencia del ajuste elegido sin re-ajustar")
     if ARCHIVO_REAJUSTE.exists():
-        print("El re-ajuste del agente ya estaba hecho")
+        print("El agente ya actuo en el escenario de prueba")
         return
-
-    #El agente del bloque elegido, sin volver a entrenar, hace el mismo examen pero con las 18 fallas.
     carpeta = carpeta_semilla(cfg.SEMILLA_AGENTE)
     with open(carpeta / "resumen.json", encoding="utf-8") as f:
         nombre = json.load(f)["agente_elegido"]
@@ -49,10 +43,10 @@ def agente(interfaz, referencias):
     tabla.to_csv(CARPETA_POLITICA / "agente.csv", index=False, sep=";", decimal=",")
     with open(ARCHIVO_REAJUSTE, "w", encoding="utf-8") as f:
         json.dump({"agente": nombre, "paso": int(mejor["paso"]), "J": nota, "parametros": {p: float(mejor[p]) for p in cfg.ORDEN_ACCION}}, f, indent=2)
-    print(f"El agente re-ajusto con J de {nota:.3f} en el paso {int(mejor['paso'])}")
+    print(f"El agente actuo y llego a J de {nota:.3f} en el paso {int(mejor['paso'])}")
 
 def objetivo(intento, interfaz, referencias):
-    "Funcion que evalua un intento de Optuna en las 18 fallas nuevas"
+    "Funcion que evalua un intento de Optuna en las 18 fallas del escenario de prueba"
     parametros = {p: intento.suggest_float(p, *cfg.RANGOS_ACCION[p]) for p in cfg.ORDEN_ACCION}
     resultados = [simular_falla(interfaz, linea, despeje, parametros, verificar=True) for linea, despeje in cfg.ESCENARIOS_POLITICA]
     res = resumen_ajuste(resultados, referencias)
@@ -93,89 +87,93 @@ def lanzar():
             sys.exit(f"\nEl trozo termino con el codigo {proceso.returncode}, lo hecho queda guardado y se puede relanzar")
     sys.exit("\nLa busqueda no termino despues del limite de trozos")
 
-def validacion(interfaz, ajuste, referencias):
-    "Funcion que simula un ajuste en las 18 fallas de validacion, 12 con despejes normales y 6 con 150 ms"
-    return pd.DataFrame([fila_falla(simular_falla(interfaz, linea, despeje, ajuste), referencias)
-                         for linea, despeje in cfg.ESCENARIOS_VALIDACION_POLITICA])
-
-def ajustes_politica():
-    "Funcion que devuelve los cuatro ajustes de la prueba de la politica"
+def ajustes_prueba():
+    "Funcion que devuelve los 5 ajustes que se comparan en la prueba"
+    v1 = ajustes_por_metodo()
     with open(ARCHIVO_REAJUSTE, encoding="utf-8") as f:
-        reajustado = json.load(f)["parametros"]
+        actuando = json.load(f)["parametros"]
     with open(ARCHIVO_OPTUNA, encoding="utf-8") as f:
         de_optuna = json.load(f)["parametros"]
-    v1 = ajustes_por_metodo()
-    return {"reajustado": reajustado, "optuna": de_optuna, "elegido_sin_reajustar": v1["agente"], "linea_base": v1["linea_base"]}
+    return {"agente_4_lineas": v1["agente"], "agente_actuando": actuando, "optuna_4_lineas": v1["optuna"],
+            "optuna_6_lineas": de_optuna, "linea_base": v1["linea_base"]}
 
-def validar(interfaz, referencias):
-    "Funcion que valida los cuatro ajustes, y hace la tolerancia y la CREG de los dos ajustes nuevos"
-    for metodo, ajuste in ajustes_politica().items():
-        pruebas = [("validacion", validacion)]
-        if metodo in ("reajustado", "optuna"): # Los otros dos ya tienen su tolerancia y su CREG en la evaluacion
-            pruebas += [("tolerancia", tolerancia), ("creg", creg)]
-        for nombre, funcion in pruebas:
+def conjunto(escenarios):
+    "Funcion que devuelve una prueba que simula un ajuste en las fallas dadas, con una fila por falla"
+    def prueba(interfaz, ajuste, referencias):
+        return pd.DataFrame([fila_falla(simular_falla(interfaz, linea, despeje, ajuste), referencias) for linea, despeje in escenarios])
+    return prueba
+
+def probar(interfaz, referencias):
+    "Funcion que evalua los 5 ajustes en el escenario, la robustez, la tolerancia y la CREG, y guarda un csv por prueba"
+    pruebas = {"escenario": conjunto(cfg.ESCENARIOS_POLITICA), "robustez": conjunto(cfg.ESCENARIOS_ROBUSTEZ),
+               "tolerancia": tolerancia, "creg": creg}
+    for metodo, ajuste in ajustes_prueba().items():
+        for nombre, funcion in pruebas.items():
             archivo = CARPETA_POLITICA / f"{nombre}_{metodo}.csv"
             if archivo.exists():
-                print(f"La {nombre} con {metodo} ya estaba hecha")
+                print(f"La prueba de {nombre} con {metodo} ya estaba hecha")
                 continue
             funcion(interfaz, ajuste, referencias).to_csv(archivo, index=False, sep=";", decimal=",")
-            print(f"Termino la {nombre} con {metodo}")
+            print(f"Termino la prueba de {nombre} con {metodo}")
+
+def leer(nombre, metodo):
+    "Funcion que lee el csv de una prueba de un metodo"
+    return pd.read_csv(CARPETA_POLITICA / f"{nombre}_{metodo}.csv", sep=";", decimal=",")
+
+def resiste(t, despeje):
+    "Funcion que cuenta cuantas variaciones resiste un ajuste con un despeje, y dice cuales no resiste"
+    t = t[(t["despeje"] - despeje).abs() < 1e-9]
+    nominal = t[t["variacion"] == "sin variar"].set_index("linea")["cumple"]
+    no_resiste = [n for n, g in t[t["variacion"] != "sin variar"].groupby("variacion") if (nominal & ~g.set_index("linea")["cumple"]).any()]
+    return t["variacion"].nunique() - 1, no_resiste
 
 def distancia(a, b):
     "Funcion que mide que tan lejos estan dos ajustes, con cada parametro dividido por su rango"
     return float(np.sqrt(sum(((a[p] - b[p])/(cfg.RANGOS_ACCION[p][1] - cfg.RANGOS_ACCION[p][0]))**2 for p in cfg.ORDEN_ACCION)))
 
 def resumen():
-    "Funcion que muestra en frases la rapidez, la adaptacion y la validacion de la prueba de la politica"
-    ajustes = ajustes_politica()
-    with open(ARCHIVO_REAJUSTE, encoding="utf-8") as f:
-        J_agente = json.load(f)["J"]
-    with open(ARCHIVO_OPTUNA, encoding="utf-8") as f:
-        J_optuna = json.load(f)["J"]
-    J_sin = pd.read_csv(ARCHIVO_REFERENCIA, sep=";", decimal=",")["costo"].mean()
-    n_fallas = len(cfg.ESCENARIOS_POLITICA)
-    print(f"En las {n_fallas} fallas nuevas, el ajuste elegido sin re-ajustar tiene J de {J_sin:.3f}, el re-ajustado {J_agente:.3f} con "
-          f"{(cfg.PASOS_EPISODIO + 1)*n_fallas} simulaciones, y el mejor de Optuna {J_optuna:.3f} con {cfg.INTENTOS_POLITICA*n_fallas}")
-
-    #Rapidez, cuantas simulaciones necesita Optuna para igualar al agente.
-    intentos = pd.read_csv(CARPETA_OPTUNA_POLITICA / "intentos.csv", sep=";", decimal=",")
-    intentos = intentos[intentos["state"] == "COMPLETE"].sort_values("number")
-    alcanza = intentos[intentos["value"].cummin() <= J_agente]
-    if len(alcanza):
-        n = int(alcanza["number"].iloc[0]) + 1
-        print(f"Optuna iguala al agente en el intento {n}, es decir con {n*n_fallas} simulaciones")
-    else:
-        print(f"Optuna no iguala al agente en sus {cfg.INTENTOS_POLITICA} intentos")
-
-    #Adaptacion, con el criterio fijado antes de correr.
-    cambios = {p: 100*(ajustes["reajustado"][p] - ajustes["elegido_sin_reajustar"][p])/(cfg.RANGOS_ACCION[p][1] - cfg.RANGOS_ACCION[p][0])
-               for p in cfg.ORDEN_ACCION}
-    print("El cambio de cada parametro frente al ajuste elegido, en % de su rango: " + ", ".join(f"{p} {c:+.1f}" for p, c in cambios.items()))
-    cambia = any(abs(c) > 100*cfg.TOLERANCIA for c in cambios.values())
-    se_acerca = distancia(ajustes["reajustado"], ajustes["optuna"]) < distancia(ajustes["elegido_sin_reajustar"], ajustes["optuna"])
-    mejora = J_agente < J_sin
-    adapta = cambia and se_acerca and mejora
-    print(f"El ajuste {'cambia' if cambia else 'no cambia'} mas del 5 % del rango, {'se acerca' if se_acerca else 'no se acerca'} al de "
-          f"Optuna y {'mejora' if mejora else 'no mejora'} la J sin re-ajustar, asi que se reporta como {'adaptacion' if adapta else 'reutilizacion'}")
-
-    #Validacion, y tolerancia y CREG de los ajustes nuevos.
-    for metodo in ajustes:
-        v = pd.read_csv(CARPETA_POLITICA / f"validacion_{metodo}.csv", sep=";", decimal=",")
-        normales, robustez = v[v["despeje"] <= cfg.RANGO_DESPEJE[1]], v[v["despeje"] > cfg.RANGO_DESPEJE[1]]
-        print(f"\nCon {metodo} cumple todo en {int(normales['cumple'].sum())} de {len(normales)} fallas de validacion, con J de "
-              f"{normales['costo'].mean():.3f}, y sobrevive {int(robustez['cumple'].sum())} de {len(robustez)} con 150 ms")
-        if metodo not in ("reajustado", "optuna"):
-            continue
-        t = pd.read_csv(CARPETA_POLITICA / f"tolerancia_{metodo}.csv", sep=";", decimal=",")
-        nominal = t[t["variacion"] == "sin variar"].set_index(["linea", "despeje"])["cumple"]
-        no_resiste = [n for n, g in t[t["variacion"] != "sin variar"].groupby("variacion") if (nominal & ~g.set_index(["linea", "despeje"])["cumple"]).any()]
-        total = t["variacion"].nunique() - 1
-        print(f"   En la tolerancia resiste {total - len(no_resiste)} de {total} variaciones" + (f", no resiste {', '.join(no_resiste)}" if no_resiste else ""))
-        for _, f in pd.read_csv(CARPETA_POLITICA / f"creg_{metodo}.csv", sep=";", decimal=",").iterrows():
+    "Funcion que muestra en frases los resultados de la prueba"
+    ajustes = ajustes_prueba()
+    for metodo in METODOS:
+        e, r, t, c = leer("escenario", metodo), leer("robustez", metodo), leer("tolerancia", metodo), leer("creg", metodo)
+        print(f"\nCon {metodo}, en el escenario la J es {e['costo'].mean():.3f}, cumple todo en {int(e['cumple'].sum())} de {len(e)} fallas "
+              f"y el zeta minimo es {100*e['zeta'].min():.2f} %")
+        print(f"   Con 150 ms sobrevive en {int(r['cumple'].sum())} de {len(r)} fallas y cumple todos los criterios en "
+              f"{int(r['cumple_todo'].fillna(False).astype(bool).sum())}")
+        for despeje in cfg.DESPEJES_TOLERANCIA:
+            total, malas = resiste(t, despeje)
+            print(f"   En la tolerancia con {round(despeje*1000)} ms resiste {total - len(malas)} de {total} variaciones"
+                  + (f", no resiste {', '.join(malas)}" if malas else ""))
+        for _, f in c.iterrows():
             if pd.notna(f["error"]) and f["error"]: # Un error vacio se lee como nan
                 print(f"   El escalon de {f['escalon']} no se pudo simular")
             else:
                 print(f"   Con el escalon de {f['escalon']} la reactiva responde en {f['q_tr']:.2f} s y se establece en {f['q_te']:.2f} s")
+
+    #Rapidez, cuantas simulaciones necesita Optuna para igualar al agente actuando.
+    n_fallas = len(cfg.ESCENARIOS_POLITICA)
+    J_actuando = leer("escenario", "agente_actuando")["costo"].mean()
+    intentos = pd.read_csv(CARPETA_OPTUNA_POLITICA / "intentos.csv", sep=";", decimal=",")
+    intentos = intentos[intentos["state"] == "COMPLETE"].sort_values("number")
+    alcanza = intentos[intentos["value"].cummin() <= J_actuando]
+    print(f"\nEl agente actuo con {(cfg.PASOS_EPISODIO + 1)*n_fallas} simulaciones y llego a J de {J_actuando:.3f}")
+    if len(alcanza):
+        n = int(alcanza["number"].iloc[0]) + 1
+        print(f"Optuna lo iguala en el intento {n}, es decir con {n*n_fallas} simulaciones")
+    else:
+        print(f"Optuna no lo iguala en sus {cfg.INTENTOS_POLITICA} intentos")
+
+    #Adaptacion, con el criterio fijado antes de correr.
+    J_sin = leer("escenario", "agente_4_lineas")["costo"].mean()
+    antes, despues, optimo = ajustes["agente_4_lineas"], ajustes["agente_actuando"], ajustes["optuna_6_lineas"]
+    cambios = {p: 100*(despues[p] - antes[p])/(cfg.RANGOS_ACCION[p][1] - cfg.RANGOS_ACCION[p][0]) for p in cfg.ORDEN_ACCION}
+    print("El cambio de cada parametro al actuar, en % de su rango: " + ", ".join(f"{p} {x:+.1f}" for p, x in cambios.items()))
+    cambia = any(abs(x) > 100*cfg.TOLERANCIA for x in cambios.values())
+    se_acerca = distancia(despues, optimo) < distancia(antes, optimo)
+    mejora = J_actuando <= (1 - UMBRAL_MEJORA)*J_sin
+    print(f"El ajuste {'cambia' if cambia else 'no cambia'} mas del 5 % del rango, {'se acerca' if se_acerca else 'no se acerca'} al de "
+          f"Optuna con 6 lineas y {'mejora' if mejora else 'no mejora'} al menos un 1 % la J sin actuar ({J_sin:.3f}), asi que se reporta "
+          f"como {'adaptacion' if cambia and se_acerca and mejora else 'reutilizacion'}")
 
 if __name__ == "__main__":
     modo = sys.argv[1] if len(sys.argv) >= 2 else "resumen"
@@ -185,13 +183,13 @@ if __name__ == "__main__":
         resumen()
     else:
         from interfaz_pf import InterfazPF
-        interfaz, referencias = InterfazPF(), cargar_referencias()
+        interfaz = InterfazPF()
         try:
             if modo == "agente":
-                agente(interfaz, referencias)
+                agente(interfaz)
             elif modo == "optuna":
-                optuna_trozo(interfaz, referencias, INTENTOS_POR_TROZO)
-            elif modo == "validar":
-                validar(interfaz, referencias)
+                optuna_trozo(interfaz, cargar_referencias(), INTENTOS_POR_TROZO)
+            elif modo == "probar":
+                probar(interfaz, cargar_referencias())
         finally:
             interfaz.restaurar_base()

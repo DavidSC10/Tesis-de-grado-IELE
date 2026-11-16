@@ -72,17 +72,17 @@ ESCENARIOS_PRUEBA = ([(linea, despeje, 1) for linea in LINEAS_ENTRENAMIENTO for 
                      + [(linea, DESPEJE_ROBUSTEZ, 2) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA]
                      + [(linea, despeje, 3) for linea in LINEAS_PRUEBA for despeje in DESPEJES_PRUEBA_NIVEL_3])
 TOLERANCIA = 0.05 # Variacion de cada parametro en la prueba de tolerancia, como fraccion de su rango
-DESPEJES_TOLERANCIA = [0.09, DESPEJE_ROBUSTEZ] # Con las 6 lineas [s]
+DESPEJES_TOLERANCIA = [0.1, DESPEJE_ROBUSTEZ] # El peor despeje normal y el de la prueba de robustez, con las 6 lineas [s]
 ESCALONES_CREG = [0.01, -0.01] # Escalones de dVref para la verificacion de la CREG 060 [pu]
 T_ESCALON, T_FIN_ESCALON = 1, 30 # [s]
 BANDA_ESCALON = 0.03 # Banda del Anexo 1 del Acuerdo CNO 2245
 ORDEN_INDICADORES = ["rms_w", "rms_rocof", "rms_dw12", "rms_dv", "tiempo_q_saturada", "caida_v", "corriente_relativa"]
 LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para dejar el proyecto en su estado base
-#Prueba de la politica, el agente re-ajusta cuando la lista de contingencias crece a las 6 lineas.
+
+#Prueba, el escenario con las 6 lineas donde actua el agente y la robustez con 150 ms.
 ESCENARIOS_POLITICA = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_SELECCION]
-ESCENARIOS_VALIDACION_POLITICA = ([(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_PRUEBA_NIVEL_1]
-                                  + [(linea, DESPEJE_ROBUSTEZ) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA])
-INTENTOS_POLITICA = 300 # Presupuesto de Optuna desde cero, fijado antes de ver resultados
+ESCENARIOS_ROBUSTEZ = [(linea, DESPEJE_ROBUSTEZ) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA]
+INTENTOS_POLITICA = 600 # Presupuesto de Optuna desde cero con las 6 lineas, fijado antes de ver resultados
 
 #Linea base, ajuste a mano.
 BASE_VSM = {"Ta": 6, "Dp": 10, "wc": 0.5, "Ki": 3}

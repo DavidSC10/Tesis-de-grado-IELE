@@ -13,7 +13,7 @@ from interfaz_pf import InterfazPF
 from episodio import simular_falla
 from normalizacion import ARCHIVO_NORMALIZACION
 
-N_INTENTOS = 688 # Se detuvo al empatar al agente, la busqueda con 300 esta en ajuste_optuna_300.json
+N_INTENTOS = 2050 # El mismo presupuesto del agente en sus 500 episodios con los examenes, fijado antes de ver su resultado
 SEMILLA = 80 # Sorteada al azar entre 1 y 100
 CARPETA_OPTUNA = cfg.CARPETA_RESULTADOS / "optuna"
 ARCHIVO_AJUSTE = CARPETA_OPTUNA / "ajuste_optuna.json"
