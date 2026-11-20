@@ -21,10 +21,11 @@ def simular_falla(interfaz, linea, despeje, parametros=None, guardar_senales=Fal
     for obj, var in senales.values():
         interfaz.registrar_variable(obj, var)
 
-    #Si no converge con el paso normal se repite con el paso fino, y al final se deja el paso como estaba.
+    #Las lineas de LINEAS_PASO_FINO se simulan solo con el paso fino. En las demas, si no converge con el paso normal se repite con el fino, y al final se deja el paso como estaba.
     paso_original = interfaz.cominc.GetAttribute("dtgrd")
+    pasos = (cfg.PASO_FINO,) if linea in cfg.LINEAS_PASO_FINO else (paso_original, cfg.PASO_FINO)
     try:
-        for paso in (paso_original, cfg.PASO_FINO):
+        for paso in pasos:
             interfaz.app.ResetCalculation()
             interfaz.cominc.SetAttribute("dtgrd", paso)
             if not interfaz.iniciar():

@@ -56,10 +56,10 @@ T_PREFALLA = 0.99 # Instante antes de la falla, para los valores de referencia [
 RETARDO_METRICAS = 0.1 # Las metricas se miden desde 100 ms despues del despeje [s]
 T_FIN = 20 # Tiempo final de la simulacion [s]
 PASO_FINO = 0.001 # Si una simulacion no converge con el paso normal, se repite con este paso de integracion [s]
+LINEAS_PASO_FINO = ["Line8"] # Lineas donde el paso normal converge con resultados erroneos, por eso se simulan siempre con el paso fino
 LINEAS_ENTRENAMIENTO = ["Line13", "Line11", "Line3", "Line5"]
 LINEAS_PRUEBA = ["Line8", "Line1"] # Nunca vistas en el entrenamiento
 RANGO_DESPEJE = (0.08, 0.1) # Despejes normales por la proteccion principal [s]
-PASO_FINO = 0.001 # Paso de integracion fino para cuando no converge el normal [s]S
 DESPEJE_ROBUSTEZ = 0.15 # Despeje de la prueba de robustez [s]
 DESPEJES_NORMALIZACION = [round(0.08 + 0.002*k, 3) for k in range(11)] # De 80 a 100 ms, cada 2 ms
 DESPEJES_SELECCION = [0.08, 0.09, 0.1] # Para elegir el ajuste final de Optuna y del agente [s]
@@ -121,7 +121,7 @@ SALTO_MINIMO = 0.02 # Salto minimo de tension para dar la falla por despejada [p
 TOLERANCIA_DETECCION = 0.011 # Error aceptado frente a los tiempos reales [s]
 
 #Amortiguamiento del modo entre areas.
-ZETA_MINIMA = 0.05 # Criterio de diseno
+ZETA_MINIMA = 0.08 # Criterio de diseno
 BANDA_MODO = (0.2, 0.8) # Frecuencias donde se busca el modo entre areas [Hz]
 BANDA_MODO_LENTO = (0.05, 0.2) # Modo lento de frecuencia, solo se reporta [Hz]
 FRACCION_ENERGIA = 0.1 # Energia minima de un modo frente al mayor de su banda para tenerlo en cuenta
