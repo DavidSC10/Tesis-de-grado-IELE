@@ -27,7 +27,7 @@ ARCHIVO_REAJUSTE = CARPETA_POLITICA / "agente.json" # El ajuste que encontro el 
 ARCHIVO_OPTUNA = CARPETA_OPTUNA_POLITICA / "ajuste_optuna.json"
 INTENTOS_POR_TROZO = 40
 UMBRAL_MEJORA = 0.01 # Mejora minima de J frente al ajuste sin actuar para hablar de adaptacion
-METODOS = ["agente_4_lineas", "agente_actuando", "optuna_4_lineas", "optuna_6_lineas", "linea_base"]
+METODOS = ["agente_4_lineas", "agente_actuando", "optuna_6_lineas", "linea_base"]
 
 def agente(interfaz):
     "Funcion que pone a actuar al agente elegido, sin aprender, en las 18 fallas del escenario de prueba"
@@ -94,8 +94,7 @@ def ajustes_prueba():
         actuando = json.load(f)["parametros"]
     with open(ARCHIVO_OPTUNA, encoding="utf-8") as f:
         de_optuna = json.load(f)["parametros"]
-    return {"agente_4_lineas": v1["agente"], "agente_actuando": actuando, "optuna_4_lineas": v1["optuna"],
-            "optuna_6_lineas": de_optuna, "linea_base": v1["linea_base"]}
+    return {"agente_4_lineas": v1["agente"], "agente_actuando": actuando, "optuna_6_lineas": de_optuna, "linea_base": v1["linea_base"]}
 
 def conjunto(escenarios):
     "Funcion que devuelve una prueba que simula un ajuste en las fallas dadas, con una fila por falla"

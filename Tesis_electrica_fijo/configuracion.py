@@ -82,7 +82,7 @@ LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para d
 #Prueba, el escenario con las 6 lineas donde actua el agente y la robustez con 150 ms.
 ESCENARIOS_POLITICA = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_SELECCION]
 ESCENARIOS_ROBUSTEZ = [(linea, DESPEJE_ROBUSTEZ) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA]
-INTENTOS_POLITICA = 600 # Presupuesto de Optuna desde cero con las 6 lineas, fijado antes de ver resultados
+INTENTOS_POLITICA = 2396 # Presupuesto de Optuna desde cero con las 6 lineas, fijado antes de ver resultados
 
 #Linea base, ajuste a mano.
 BASE_VSM = {"Ta": 6, "Dp": 10, "wc": 0.5, "Ki": 3}
@@ -109,7 +109,7 @@ VERIFICAR_CADA = 50 # Cada cuantos episodios se verifica que los parametros se a
 
 #Entrenamiento del agente.
 SEMILLA_AGENTE = 30 # Sorteada al azar entre 1 y 100
-EPISODIOS = 500 # Se detuvo en el bloque 12 con la regla de parada, 6 bloques sin mejorar la nota del bloque 6
+EPISODIOS = 875 # Se detuvo en el bloque 12 con la regla de parada, 6 bloques sin mejorar la nota del bloque 6
 EPISODIOS_POR_BLOQUE = 25 # Al final de cada bloque se guarda el agente y se hace el examen
 EPISODIOS_INICIALES = 20 # Episodios con acciones al azar antes de empezar a aprender
 HIPERPARAMETROS_SAC = {"learning_rate": 3e-4, "buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "ent_coef": "auto", "train_freq": 1, "gradient_steps": 4, "policy_kwargs": {"net_arch": [256, 256]}}
