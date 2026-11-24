@@ -82,7 +82,7 @@ LINEA_FIGURAS, DESPEJE_FIGURAS = "Line13", 0.1 # Caso para las graficas y para d
 #Prueba, el escenario con las 6 lineas donde actua el agente y la robustez con 150 ms.
 ESCENARIOS_POLITICA = [(linea, despeje) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA for despeje in DESPEJES_SELECCION]
 ESCENARIOS_ROBUSTEZ = [(linea, DESPEJE_ROBUSTEZ) for linea in LINEAS_ENTRENAMIENTO + LINEAS_PRUEBA]
-INTENTOS_POLITICA = 2396 # Presupuesto de Optuna desde cero con las 6 lineas, fijado antes de ver resultados
+INTENTOS_POLITICA = 1500 # Presupuesto de Optuna desde cero con las 6 lineas, fijado antes de ver resultados.
 
 #Linea base, ajuste a mano.
 BASE_VSM = {"Ta": 6, "Dp": 10, "wc": 0.5, "Ki": 3}
