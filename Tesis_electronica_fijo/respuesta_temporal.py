@@ -1,8 +1,8 @@
 """
 Nombre del Módulo: respuesta_temporal.py
 Descripción: Archivo que compara la respuesta del sistema sin BESS, con el ajuste a mano y con el ajuste del agente para el tamano
-    recomendado, en dos escenarios. Muestra la diferencia de velocidad entre areas, la frecuencia del centro de inercia, la tension
-    en el punto de conexion y la potencia del BESS, y guarda una figura por escenario.
+    recomendado, en las 6 lineas con despejes de 100 y 150 ms. Muestra la diferencia de velocidad entre areas, la frecuencia del
+    centro de inercia, la tension en el punto de conexion y la potencia del BESS, y guarda una figura por escenario.
 Autor: David Santiago Carmona Espejo
 Fecha: Noviembre 2026
 """
@@ -10,7 +10,6 @@ import sys
 import json
 from pathlib import Path
 import numpy as np
-import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -27,7 +26,9 @@ from entrenar_fijo import carpeta_semilla_fijo, ajuste_del_agente
 from evaluar_fijo import episodio_sin_bess, CARPETA
 
 TAMANO = 190
-ESCENARIOS = [("Line13", 0.1), ("Line5", 0.15), ("Line13", 0.15), ("Line5", 0.1)]
+DESPEJES = (0.1, 0.15)
+NOMBRES = {"Line13": "MID POINT - LOAD B", "Line11": "LOAD A - MID POINT", "Line3": "G4 - G3", "Line5": "G2 - LOAD A",
+           "Line8": "LOAD B - G4", "Line1": "G1 - G2"} # Barras que une cada linea, para que se entiendan las figuras
 COLORES = {"Sin BESS": "0.45", "Ajuste a mano": "tab:orange", "Ajuste del agente": "tab:blue"}
 
 #Agente elegido, ya que el tamano recomendado no esta en la evaluacion.
@@ -86,32 +87,30 @@ def dibujar(linea, despeje, resultados):
         eje.grid(alpha=0.3)
     ejes[0].set_xlim(0, cfg.T_FIN)
     ejes[0].legend(fontsize=8)
-    ejes[0].set_title(f"Falla en {linea} despejada en {int(1000*despeje)} ms, con {TAMANO} MVA")
+    ejes[0].set_title(f"Falla en {NOMBRES[linea]} despejada en {int(1000*despeje)} ms, con {TAMANO} MVA")
     fig.tight_layout()
-    archivo = CARPETA / f"respuesta_{linea}_{int(1000*despeje)}ms.png"
-    fig.savefig(archivo, dpi=200)
+    fig.savefig(CARPETA / f"respuesta_{linea}_{int(1000*despeje)}ms.png", dpi=200)
     plt.close(fig)
-    return archivo
 
 interfaz = InterfazPF()
 guardadas = {}
 try:
     cfg.C_DIV = C_DIV_INICIAL
-    for linea, despeje in ESCENARIOS:
-        print(f"{linea} con {int(1000*despeje)} ms")
-        casos = {"Sin BESS": None, "Ajuste a mano": dict(cfg.PARAMETROS_BASE), "Ajuste del agente": AJUSTE}
-        resultados = {}
-        for nombre, ajuste in casos.items():
-            res = senales_caso(interfaz, linea, despeje, ajuste)
-            resultados[nombre] = res
-            if res is None:
-                print(f"   {nombre} no entrego senales")
-            else:
-                t_z, z = res["dw12"]
-                print(f"   {nombre}: diferencia de velocidad maxima de {np.max(np.abs(z)):.5f} pu y tension minima de "
-                      f"{np.min(res['tension'][1]):.3f} pu")
-        guardadas[(linea, despeje)] = resultados
-        dibujar(linea, despeje, resultados)
+    for linea in cfg.LINEAS_ENTRENAMIENTO + cfg.LINEAS_PRUEBA:
+        for despeje in DESPEJES:
+            print(f"{NOMBRES[linea]} con {int(1000*despeje)} ms")
+            casos = {"Sin BESS": None, "Ajuste a mano": dict(cfg.PARAMETROS_BASE), "Ajuste del agente": AJUSTE}
+            resultados = {}
+            for nombre, ajuste in casos.items():
+                res = senales_caso(interfaz, linea, despeje, ajuste)
+                resultados[nombre] = res
+                if res is None:
+                    print(f"   {nombre} no entrego senales")
+                else:
+                    print(f"   {nombre}: diferencia de velocidad maxima de {np.max(np.abs(res['dw12'][1])):.5f} pu y tension minima "
+                          f"de {np.min(res['tension'][1]):.3f} pu")
+            guardadas[(linea, despeje)] = resultados
+            dibujar(linea, despeje, resultados)
 finally:
     interfaz.restaurar_base()
 
